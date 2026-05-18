@@ -18,6 +18,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-extra \
             texlive-fonts-recommended \
+            texlive-fonts-extra \
             texlive-plain-generic
 
       - name: Compile all cheatsheets
@@ -27,8 +28,8 @@ jobs:
             dir=$(dirname "$texfile")
             base=$(basename "$texfile" .tex)
             echo "==> Compiling $texfile"
-            (cd "$dir" && pdflatex -interaction=nonstopmode "$base.tex" > /dev/null \
-                       && pdflatex -interaction=nonstopmode "$base.tex" > /dev/null)
+            (cd "$dir" && pdflatex -interaction=nonstopmode "$base.tex" \
+                       && pdflatex -interaction=nonstopmode "$base.tex")
           done
 
       - name: Collect PDFs
