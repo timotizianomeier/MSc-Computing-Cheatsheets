@@ -1,0 +1,754 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{inconsolata} % added for legibility, could remove
+\usepackage{parskip}
+ \usepackage{mathptmx} % To save space
+ \usepackage{microtype} % To save space
+ \usepackage{tikz}
+
+% UML diamond/triangle shapes for inline use
+\newcommand{\diamondhollow}{\tikz[baseline=-0.55ex]\draw (0,0) -- (0.12,0.1) -- (0.24,0) -- (0.12,-0.1) -- cycle;}
+\newcommand{\diamondfilled}{\tikz[baseline=-0.55ex]\fill (0,0) -- (0.12,0.1) -- (0.24,0) -- (0.12,-0.1) -- cycle;}
+\newcommand{\trianglehollow}{\tikz[baseline=-0.55ex]\draw (0,0) -- (0.18,0.12) -- (0.18,-0.12) -- cycle;}
+
+\setlength{\parskip}{1pt}        % gap between paragraphs (was a full blank line)
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}       % {left}{before}{after}
+\titlespacing*{\subsection}{0pt}{1pt}{1pt}
+
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\color{blue}}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{red},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Checklist
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Checklist :-)}
+View - active editor - softwrap //
+Settings - app \& beh - system s - autos
+\textbf{\color{blue}Relationships} — diamond/arrow at \textbf{whole/parent} end.\\
+{\footnotesize
+\begin{tabular}{@{}p{1.3cm}cp{4.2cm}@{}}
+\hline
+\textbf{Type} & \textbf{Symbol} & \textbf{C++} \\
+\hline
+Association & --- & \texttt{T*} / \texttt{T\&} \\
+Aggregation & \diamondhollow\ ``has-a'' & \texttt{vector<T*>}; parts independent \\
+Composition & \diamondfilled\ ``owns-a'' & \texttt{T} by value; parts die with whole \\
+Inheritance & \trianglehollow\ ``is-a'' & \texttt{: public Base} \\
+\hline
+\end{tabular}}
+
+\textbf{\color{blue}Multiplicity} — \texttt{1}: value/ref; \texttt{0..1}: \texttt{T*} (nullable); \texttt{0..*}/\texttt{*}: \texttt{vector<T*>}; \texttt{1..*}: non-empty \texttt{vector<T*>}.
+
+\textbf{\color{blue}Examples}: Library \diamondhollow--- Book (books survive library); Car \diamondfilled--- Engine (scrap car $\Rightarrow$ scrap engine).
+
+\textbf{\color{blue}Visibility \& notation}: \texttt{+} pub, \texttt{-} priv, \texttt{\#} prot; \underline{static}; \emph{abstract}. Multiplicity on \emph{your} side = how many of you per one on other side.
+
+\textbf{const methods:} getters, \texttt{health()}, \texttt{get\_size()}, \texttt{average\_*()}, any method computing/returning a value without changing state.\\
+\textbf{NOT const:} \texttt{activate\_*()}, \texttt{control\_*()}, \texttt{add\_*()}, \texttt{set\_*()}  --- anything that mutates a field.\\
+\textbf{Test:} does this method change \texttt{this}? No $\to$ const. Yes $\to$ not const.\\
+\textbf{Cascade rule:} inside a \texttt{const} method, you can only call other \texttt{const} methods and only get \texttt{const} pointers from containers. So if \texttt{Directory::get\_size() const} iterates contents, the loop variable must be \texttt{const FileSystemObject*}.
+
+\textbf{\color{blue}Field vs.\ pure virtual decision}
+Store as a \textbf{field} if the value is independent state the object owns (e.g.\ \texttt{name}, \texttt{contents}, \texttt{moisture}).
+Make it a \textbf{pure virtual method} if the value is computed differently per subclass (e.g.\ \texttt{get\_size()} --- character count for DataFile, ratio $\times$ inner size for CompressedFile, sum of contents for Directory). Never store derived/computed values as fields --- they go stale.
+
+\textbf{\color{blue}Association classes}
+When the \emph{relationship itself} carries data (e.g.\ a Booking between Agent and Course stores \texttt{reserved\_at}). The Link class must store \textbf{pointers to both entities} it connects + any relationship-specific data.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Object-based language features
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Object-based language features}
+
+\textbf{\color{blue}Const in pointers} \\
+{\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\hline
+\textbf{Case} & \textbf{Pointer modifiable?} & \textbf{Value modifiable?} \\
+\hline
+\texttt{char* c} & Y & Y \\
+\texttt{const char* c} & Y & N \\
+\texttt{char* const c} & N & Y \\
+\texttt{const char* const c} & N & N \\
+\hline
+\end{tabular}
+}
+
+\textbf{\color{blue}When to use const, *, \& for parameters}
+{\footnotesize
+\begin{tabular}{@{}l|cc|c@{}}
+\hline
+\textbf{Modified?} & \multicolumn{2}{c|}{\textbf{Required}} & \textbf{Optional} \\
+ & Cheap & Expensive & Cheap/Expensive \\
+\hline
+N & value & \texttt{const\&} & \texttt{const*} \\
+Y & \texttt{\&} & \texttt{\&} & \texttt{*} \\
+\hline
+\end{tabular}
+}
+
+\textbf{\color{blue}Const after method signature}
+\texttt{const} after \texttt{()} means a read-only method: it promises not to modify the receiver object. E.g.\ \texttt{Person\& Contract::get\_employee() const} --- doesn't change the \texttt{Contract} object.
+
+\textbf{\color{blue}Constructors and Destructors}
+Constructor (\texttt{Node(...)}) is called when an object is instantiated. Use to initialize fields. Destructor (\texttt{\~{}ClassName()}) is called when object goes out of scope or is deleted --- use to free dynamically allocated memory (e.g.\ walk linked list and \texttt{delete} each node). \texttt{const char* get\_word() const}: the return type \texttt{const char*} prevents caller from modifying the string (read-only); the trailing \texttt{const} prevents the method from modifying the object.
+
+\textbf{\color{blue}Friends and Overloading}
+\texttt{friend} keyword inside a class grants a non-member function access to private fields. You still need to define the operator overload separately. Use \texttt{friend} when the left operand is NOT your class (e.g.\ \texttt{cout << date}, left operand is \texttt{ostream}). Use a member function when the left operand IS your class (e.g.\ \texttt{date++}, so \texttt{Date operator++(int)} is a member).
+
+\begin{lstlisting}[language=C++]
+// Declaration inside class:
+friend std::ostream& operator<<(std::ostream& out, Date date);
+// Definition outside class:
+std::ostream& operator<<(std::ostream& out, Date date){
+  out << ((date.day<10)? "0": "") << date.day << "/"
+      << ((date.month<10)? "0": "") << date.month << "/"
+      << date.year;
+  return out; }
+// Member function overload (left operand is your class):
+Date operator++(int); // post-increment
+// Overloaded stream operator
+// So we can can do cout << code;
+std::ostream& operator<<(std::ostream& out, const StatusCode code) {
+    if (code==StatusCode::InkContent)
+        out << "not enough ink or paper";
+    else if (code==StatusCode::Size)
+        out << "wrong paper size";
+    return out; }
+\end{lstlisting}
+
+\textbf{\color{blue}Static members}
+One copy shared across all instances. No \texttt{this} pointer $\Rightarrow$ static methods can only access static members. Called via \texttt{ClassName::m()} or through any instance. Cannot be \texttt{virtual}, \texttt{const}, or \texttt{override} (all require \texttt{this}).
+\textbf{Declaration in class, definition outside} (except \texttt{static constexpr}, which can be initialised in-class).
+\begin{lstlisting}[language=C++]
+class Counter {
+    static int count;           // declaration only
+    static constexpr int MAX = 100;  // OK in-class
+public:
+    Counter() { ++count; }
+    static int get_count() { return count; }
+    static void reset();
+};
+int Counter::count = 0;         // definition (required!)
+void Counter::reset() { count = 0; }
+// Usage: Counter::get_count();  or  c.get_count();
+\end{lstlisting}
+
+\textbf{\color{blue}Inheritance and Virtual}
+Child constructors must call parent constructor via initializer list: \texttt{Dog(string b) : Animal(4) \{ breed = b; \}}. Without this, compiler looks for a no-arg parent constructor.
+Cannot have arrays of references (must initialize on creation, can't reassign). Use arrays of pointers instead.
+
+\textbf{\color{blue}Virtual / Pure Virtual}
+\texttt{virtual double f()} --- subclasses \textit{can} override (default provided).
+\texttt{virtual double f() = 0} --- subclasses \textit{must} override (pure virtual, class becomes abstract, cannot be instantiated).
+\texttt{double f() const} --- doesn't modify object, no polymorphism.
+\texttt{virtual double f() const = 0} --- must override + doesn't modify object + abstract.
+\texttt{const} and \texttt{virtual} are independent axes. Use pure virtual to write shared logic in parent that calls child-specific methods (e.g.\ \texttt{capacity()} calls \texttt{scale\_factor()} which each RAID type overrides).
+
+\textbf{\color{blue}Mutual class dependencies}
+When class A uses B and B uses A, forward-declare one and define dependent methods out-of-class:
+\begin{lstlisting}[language=C++]
+class SecurityGuard;  // forward declaration
+
+class Property {
+    list<SecurityGuard*> guards;
+public:
+    void send_alert(string msg);  // declaration only
+};
+
+class SecurityGuard { /* full definition */ };
+
+// Define AFTER SecurityGuard is complete:
+void Property::send_alert(string msg) {
+    list<SecurityGuard*>::iterator it;
+    for (it = guards.begin(); it != guards.end(); it++)
+        (*it)->receive_alert(msg);
+}
+\end{lstlisting}
+Forward decl allows pointers to incomplete type, but calling methods requires full definition.
+
+\textbf{\color{blue}Member initializer list}
+Cleaner than assignment in body. Required for \texttt{const} members, references, and members without default constructors.
+\begin{lstlisting}[language=C++]
+// Bad: default-construct then overwrite
+Property(string n) { name = n; }
+// Good: construct directly
+Property(string n) : name(n) {}
+// Multiple members (order = declaration order, NOT list order)
+SecurityGuard(string n) 
+  : name(n), deployed(false), property(nullptr) {}
+\end{lstlisting}
+
+\textbf{\color{blue}OOD: bidirectional associations}
+\begin{lstlisting}[language=C++]
+// Parent side: Pot owns its list of plants
+class Pot {
+    vector<Plant*> plants;
+public:
+    void add_plant(Plant& p) { plants.push_back(&p); } // non-const &
+};
+// Child side: Plant registers itself in the Pot on construction
+Plant::Plant(Pot& p, double im, double it, double s)
+    : ideal_moisture(im), ideal_temperature(it),
+      sensitivity(s), lives_in(&p)  // store address as Pot* {
+    p.add_plant(*this);  // dereference this (Plant*) to get Plant& }
+\end{lstlisting}
+% \textbf{Key details:} (1) Take parent as \texttt{\&} ref in ctor (must exist), store as \texttt{*} ptr (reseatable). (2) \texttt{add\_plant} takes non-const \texttt{\&} because we store a mutable \texttt{Plant*}. (3) \texttt{*this} dereferences the \texttt{Plant*} to pass as \texttt{Plant\&}. (4) The ctor body calls \texttt{add\_plant} so the caller never forgets to register.
+%Rule: \textbf{class owns methods that mutate its own data}. \texttt{add\_plant} lives on \texttt{Pot} (its vector); the ctor call lives in \texttt{Plant} (it knows which pot it belongs to).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Inheritance
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Inheritance}
+
+\textbf{\color{blue}Access specifiers}
+{\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\hline
+\textbf{Access} & \textbf{Class} & \textbf{Derived} & \textbf{Outside} \\
+\hline
+\texttt{public} & Y & Y & Y \\
+\texttt{protected} & Y & Y & N \\
+\texttt{private} & Y & N & N \\
+\hline
+\end{tabular}
+}
+
+A \texttt{friend} of a class can access everything the class can. Use \texttt{protected} (not \texttt{private}) for fields that subclasses need direct access to.
+
+\textbf{\color{blue}Parent constructor calls}
+Parent constructor runs before child, automatically if parent has a no-arg constructor. If parent only has constructors taking arguments, child \textbf{must} call parent via initializer list. Destructors run in reverse (child, then parent).
+\begin{lstlisting}[language=C++]
+// Auto-call: Base() runs before Child()
+class Base { public: Base() {...} };
+class Child : public Base {
+public: Child() {...}  // Base() called implicitly
+};
+
+// Required explicit call: Base has no no-arg ctor
+class Base { 
+    int a;
+public: Base(int a_) : a(a_) {...}
+};
+class Child : public Base {
+public: Child() : Base(42) {...}  // must pass arg
+};
+\end{lstlisting}
+
+\textbf{\color{blue}Inheritance access specifiers}
+The specifier in \texttt{class Child : public Base} controls \textbf{two things}: (1) how inherited members are re-labeled in the child, and (2) who can implicitly convert \texttt{Child*} to \texttt{Base*}. Private members of base always remain private. In practice, use \texttt{public} inheritance --- it's the default in other OOP languages and models ``is-a''. Use \texttt{protected}/\texttt{private} only to hide the inheritance relationship from outside code.
+{\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Specifier} & \textbf{Base members become} & \textbf{\texttt{Child*}$\to$\texttt{Base*} by} \\
+\hline
+\texttt{public} & public / protected & anyone \\
+\texttt{protected} & protected / protected & child + friends + derived \\
+\texttt{private} & private / private & child + friends only \\
+\hline
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Polymorphism
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Polymorphism}
+
+\textbf{\color{blue}Static vs dynamic binding}
+\textbf{Static} = declared type decides. \textbf{Dynamic} = actual object's type decides (via vtable). Dynamic requires BOTH: (1) \texttt{virtual}, AND (2) called through ptr/ref.
+
+{\footnotesize
+\begin{tabular}{@{}l|cc@{}}
+\hline
+ & \textbf{virtual} & \textbf{non-virtual} \\
+\hline
+\texttt{ptr->f()} / \texttt{ref.f()} & dynamic & static \\
+\texttt{obj.f()} & static & static \\
+\hline
+\end{tabular}
+}
+
+Compile-time polymorphism: function overloading, operator overloading, shadowing.
+
+\textbf{\color{blue}Virtual functions, vtables, shadowing}
+\texttt{virtual void f()} $\Rightarrow$ dynamic dispatch via ptr/ref. \texttt{= 0} $\Rightarrow$ pure virtual (abstract class). \texttt{override} on child $\Rightarrow$ compiler checks signature match.
+\textbf{vtable:} array of function ptrs, one per virtual method per class. Each object has hidden \textit{vptr} $\to$ its class's vtable. Override = child's slot points to child's function. Inherit without override = slot inherits parent's entry.
+\textbf{Shadowing} = redefine \textit{non-virtual} method $\Rightarrow$ static dispatch (not polymorphism). \textbf{Overriding} = redefine \textit{virtual} method $\Rightarrow$ dynamic dispatch.
+
+\textbf{\color{blue}\texttt{operator<<} can't be virtual}
+Must be free function (LHS is \texttt{ostream}). Workaround: free \texttt{operator<<} calls virtual \texttt{print(ostream\&)}:
+\begin{lstlisting}[language=C++]
+class Employee {
+public:
+  virtual void print(ostream& o) const { o << name << " " << salary; }
+};
+class Manager : public Employee {
+public:
+  void print(ostream& o) const override {
+    Employee::print(o);  // print parent's bits
+    o << " lvl " << level;
+  }
+};
+ostream& operator<<(ostream& o, const Employee& e) {
+  e.print(o);  // virtual dispatch happens here
+  return o;
+}
+\end{lstlisting}
+
+\textbf{\color{blue}Template method pattern}
+Non-virtual parent method calls virtual hooks that subclasses override. Hooks can be \textit{private} --- access checked at call site (parent), not runtime target.
+\begin{lstlisting}[language=C++]
+class Humanoid {
+public:
+  void holiday() { cout << "spends "; enjoying(); }
+private:
+  virtual void enjoying() { cout << "relaxing"; }
+};
+class Elf : public Humanoid {
+private:
+  void enjoying() override { cout << "annoying wizards"; }
+};
+// Elf e; e.holiday(); -> "spends annoying wizards"
+\end{lstlisting}
+
+\textbf{\color{blue}Object slicing}
+\texttt{Employee e = someManager;} copies only Employee part, vptr $\to$ Employee's vtable $\Rightarrow$ overrides lost. Always use ptrs/refs for polymorphism.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Abstract Classes
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Abstract Classes}
+
+\textbf{\color{blue}Override vs. shadow vs. hide}
+Only \emph{signature} (name + param types + cv/ref quals) matters for virtual dispatch. Access modifier is \emph{not} part of the signature.
+
+\textbf{Override} (dynamic dispatch via vtable): child redeclares parent method with same signature; parent's must be \texttt{virtual}. Access level of child irrelevant --- checked on static type at call site.
+\begin{lstlisting}[language=C++]
+struct B { virtual void f(int); };
+struct D : B {
+private:
+    void f(int) override; // still overrides!
+};
+B* p = new D;
+p->f(0);   // calls D::f
+\end{lstlisting}
+
+\textbf{Shadow / hide} (name lookup): child declares \emph{any} member with same \emph{name} but \emph{different signature} $\Rightarrow$ \emph{all} parent overloads of that name become hidden in child scope, even non-virtual ones.
+\begin{lstlisting}[language=C++]
+struct B { void g(int); void g(double); };
+struct D : B { void g(int, int); }; // hides BOTH B::g
+D d; d.g(3);          // ERROR: B::g(int) hidden
+d.B::g(3);            // OK: qualified call
+\end{lstlisting}
+
+\textbf{Non-virtual redefinition}: same signature but parent not virtual $\Rightarrow$ no override, just static dispatch.
+
+\textbf{\color{blue}Overloaded base class method --- \texttt{using}}
+If child overrides/redefines \emph{one} overload, \emph{all} other parent overloads of that name are hidden at compile time. Re-expose them with \texttt{using}:
+\begin{lstlisting}[language=C++]
+class CS : public Human {
+public:
+    using Human::chatsWith;   // unhide all parent overloads
+    void chatsWith(CS* c) { cout << "..."; }
+};
+\end{lstlisting}
+
+\textbf{\color{blue}\texttt{const} is part of the signature}
+Trailing \texttt{const} changes the implicit \texttt{this} type (\texttt{T*} vs \texttt{const T*}), so \texttt{void f()} and \texttt{void f() const} are a valid overload pair. If parent has \texttt{virtual f() const} and child writes \texttt{f() override} (no \texttt{const}), it does \emph{not} override --- it shadows. \texttt{override} keyword catches this.
+
+\textbf{\color{blue}\texttt{override} and \texttt{final}}
+\texttt{override}: optional but always write it; compiler errors if the function doesn't actually override a virtual (wrong signature, missing \texttt{const}, typo'd name).\\
+\texttt{final}: on a virtual method $\Rightarrow$ cannot be overridden further. On a class $\Rightarrow$ cannot be inherited from.
+
+\textbf{\color{blue}Virtual destructors}
+Destructors follow the same binding rules as any member function. \textbf{No virtual constructors} (you must know the type to construct it; nothing to dispatch on).
+
+\textbf{Problem:} deleting through a base pointer with a \emph{non-virtual} destructor only calls the base destructor $\Rightarrow$ derived part leaks. Undefined behaviour per standard.
+\begin{lstlisting}[language=C++]
+Empl* p = new Boss();  delete p;   // ~Empl() only -- leak
+EmplV* q = new BossV(); delete q;  // ~BossV() then ~EmplV() -- OK
+\end{lstlisting}
+Derived destructor runs first, then base (chains automatically --- you don't call the parent destructor manually, unlike constructors).
+
+\textbf{Rule:} any class intended as a polymorphic base should declare a virtual destructor. Can use \texttt{virtual \~{}Class() = default;} if no cleanup needed.
+
+\textbf{\color{blue}Pure virtual and abstract classes}
+Class with $\geq 1$ pure virtual function $\Rightarrow$ \textbf{abstract}: cannot be instantiated. Derived class that doesn't override all inherited pure virtuals is also abstract. Guarantees every concrete subclass provides the full interface.
+
+\textbf{\color{blue}Composition vs. Inheritance:} Composition "has-a" relationship, inheritance "is-a" relationship
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Exceptions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Exceptions}
+
+\textbf{\color{blue}Exceptions \& try-catch}
+\texttt{throw obj;} exits immediately, propagates up call stack (unwinding) until a matching \texttt{catch} is found; no match anywhere $\Rightarrow$ crash. Only \textbf{first matching} handler executes. Catch matches \textbf{exact type or base class} --- no implicit conversions (\texttt{throw 42.0} with \texttt{catch(int)} does \textbf{not} match). List \textbf{most-specific first}, catch by \texttt{const\&} for polymorphic \texttt{what()}.
+\begin{lstlisting}[language=C++]
+try { foo(); }
+catch (const ParseError& e) {
+    cout << e.what() << " at line " << e.getLine(); }
+catch (const exception& e) { cout << e.what(); }
+\end{lstlisting}
+
+\textbf{\color{blue}Why exceptions over error codes}
+Can't be silently ignored; carry rich info (objects); decouple detection from handling (handlers live far up the stack); constructors can signal failure. \textbf{--} Small perf penalty (stack unwinding).
+
+\textbf{\color{blue}Custom exceptions \& \texttt{noexcept}}
+Inherit from \texttt{std::exception} for meaningful types, attached context, and polymorphic catch. \texttt{std::exception} provides \texttt{virtual const char* what() const noexcept} and a virtual dtor. Override \texttt{what()} in subclasses.
+\texttt{noexcept} = promise not to throw; violation $\Rightarrow$ \texttt{std::terminate} (uncatchable). Destructors should \textbf{never throw}. Sources: explicit \texttt{throw}, \texttt{new} (\texttt{bad\_alloc}), library code.
+\begin{lstlisting}[language=C++]
+class AnyError : public exception {
+protected:
+    string explanation;
+public:
+    AnyError(const string& msg) noexcept : explanation(msg) {}
+    const char* what() const noexcept override {
+        return explanation.c_str();    } };
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Templates
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Templates}
+
+\textbf{\color{blue}Templates overview}
+Templates = \textbf{generic programming} via compile-time textual substitution (copy/paste with find/replace of \texttt{T}). Two flavours: \textbf{function templates} and \textbf{class templates}. Gives polymorphism with \textbf{static dispatch} --- no vtable overhead. \texttt{T} implicitly requires whatever operations the body uses (e.g.\ \texttt{operator>}); errors surface at instantiation, not definition.
+\begin{lstlisting}[language=C++]
+template <typename T>
+void bubble_sort(int n, T a[]) {
+  for (int i = 0; i < n-1; ++i)
+    for (int j = n-2; j >= i; --j)
+      if (a[j] > a[j+1]) { T t = a[j]; a[j] = a[j+1]; a[j+1] = t; }
+}
+int a[] = {2,3,1}; bubble_sort(3, a);       // T deduced as int
+double b[] = {0.2,0.3}; bubble_sort(2, b);  // T deduced as double
+\end{lstlisting}
+
+\textbf{\color{blue}Deduction, priority \& specialization}
+\textbf{Deduction:} compiler deduces \texttt{T} from (1) parameter list, (2) default types (\texttt{typename T = int}). If neither works $\Rightarrow$ specify explicitly: \texttt{f<int>(3)}.
+\textbf{Priority:} non-template wins over template when both match. \texttt{foo<>(42)} forces template version.
+\textbf{Specialization:} custom impl for a specific type via \texttt{template<>}; preferred on exact match.
+\begin{lstlisting}[language=C++]
+template <typename T> const char* foo(T x) { return "templated"; }
+const char* foo(int x) { return "non-templated"; }
+foo(42);      // non-templated (exact match wins)
+foo(42.0);    // templated (T=double)
+foo<>(42);    // templated (forced)
+
+template <typename T> T my_add(T a, T b) { return a+b; }
+template <> char my_add(char a, char b) {
+  cout << "adding chars!\n"; return a+b;  // specialization
+}
+\end{lstlisting}
+
+\textbf{\color{blue}Class templates}
+Blueprint for classes. Definitions must go in \textbf{header file} (compiler needs full text at instantiation site). \textbf{Good:} write once, no runtime overhead. \textbf{Bad:} errors hide until instantiated. Each \texttt{<T>} is a distinct type.
+\begin{lstlisting}[language=C++]
+template<typename T>
+class DynamicArray {
+  T* store; int count, capacity;
+public:
+  DynamicArray(int cap = 10) { ... }
+  T& operator[](int index) { ... }
+  void append(T value) { ... }
+};
+DynamicArray<int> a;      // must specify T
+DynamicArray<string> b;   // different type
+\end{lstlisting}
+
+\textbf{\color{blue}Non-type params \& defaults}
+Templates can take compile-time constants: \texttt{template<typename T, int size>}. \texttt{MyArray<int,5>} and \texttt{MyArray<int,6>} are \textbf{distinct types}. Both type and non-type params can have defaults (\texttt{int N = 10}); params without defaults must come first.
+\begin{lstlisting}[language=C++]
+template<typename T, int size = 10>
+class MyArray { T data[size]; };
+MyArray<char, 5> a;   // T=char, size=5
+MyArray<double> b;    // T=double, size=10 (default)
+\end{lstlisting}
+
+\textbf{\color{blue}Templates vs virtual}
+Templates = compile-time dispatch, no common base needed (duck typing). Virtual = runtime dispatch, heterogeneous collections. Use templates when types known at compile time; virtual when you need a \texttt{Base*} array of mixed types.
+
+\textbf{\color{blue}CRTP (Curiously Recurring Template Pattern)}
+Base templated on derived, uses \texttt{static\_cast<T*>(this)} for compile-time dispatch. No vtable. \textbf{Trade-off:} \texttt{Humanoid<Elf>} and \texttt{Humanoid<Dwarf>} are different classes $\Rightarrow$ no common base, no heterogeneous array.
+\begin{lstlisting}[language=C++]
+template <typename T>
+class Humanoid {
+public:
+  void holiday() {
+    cout << "spends ";
+    static_cast<T*>(this)->enjoying();  // compile-time dispatch } };
+class Elf : public Humanoid<Elf> {
+public:
+  void enjoying() { cout << "annoying wizards"; } };
+\end{lstlisting}
+
+\textbf{\color{blue}Rule of Three}
+If a class defines \textbf{any one} of: (1) destructor, (2) copy ctor, (3) copy assignment $\Rightarrow$ needs \textbf{all three}. Triggered by manual resource mgmt (\texttt{new}/\texttt{delete}). Without custom copy, compiler does \textbf{shallow copy} $\Rightarrow$ shared pointer $\Rightarrow$ double-free.
+\begin{lstlisting}[language=C++]
+class Buffer {
+  int* data; int size;
+public:
+  Buffer(int n) : size(n), data(new int[n]) {}
+  ~Buffer() { delete[] data; }                          // (1)
+  Buffer(const Buffer& o) : size(o.size),               // (2)
+    data(new int[o.size]) { memcpy(data, o.data, size*sizeof(int)); }
+  Buffer& operator=(const Buffer& o) {                  // (3)
+    if (this != &o) {
+      delete[] data; size = o.size; data = new int[size];
+      memcpy(data, o.data, size*sizeof(int));
+    }
+    return *this; } };
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% ADT and STL
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{ADT and STL}
+
+\textbf{\color{blue}Abstract Data Types (ADTs)}
+A data type defines a set of values and operations. An \textbf{ADT} specifies values and operations but \textbf{not their implementation} --- it's a pure interface. In practice, ADTs usually mean \textbf{containers} (collections storing elements of the same type). E.g.\ chess pieces: some behaviour is abstract (how each piece moves) $\Rightarrow$ ADT.
+
+\textbf{\color{blue}STL containers overview}\\
+{\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Container} & \textbf{Structure} & \textbf{Key ops} \\
+\hline
+\texttt{array<T,n>} & fixed-size, contiguous & \texttt{[], .at(), .size()} \\
+\texttt{vector<T>} & dynamic array & \texttt{[], push\_back, pop\_back} \\
+\texttt{list<T>} & doubly-linked list & \texttt{push\_back/front, remove} \\
+\texttt{set<T>} & BST, sorted unique & \texttt{insert, find, erase} \\
+\texttt{map<K,V>} & BST, sorted key-value & \texttt{[], insert, find} \\
+\texttt{stack<T>} & adapter (LIFO) & \texttt{push, pop, top} \\
+\texttt{queue<T>} & adapter (FIFO) & \texttt{push, pop, front} \\
+\texttt{pair<T1,T2>} & two elements & \texttt{.first, .second, make\_pair} \\
+\texttt{tuple<T1,...>} & $n$ heterogeneous & \texttt{get<i>(t), make\_tuple} \\
+\hline
+\end{tabular}}
+
+\textbf{\color{blue}Iteration patterns per container}\\
+{\footnotesize
+\begin{tabular}{@{}lp{\dimexpr\linewidth-2.2cm}@{}}
+\hline
+\textbf{Container} & \textbf{Pattern} \\
+\hline
+\texttt{vector}, \texttt{deque} & \texttt{for (auto\& x : c)} \\
+\texttt{array<T,n>} & \texttt{for (auto\& x : c)} \\
+\texttt{list} & range-for OR \texttt{for (auto it = c.begin(); it != c.end(); ++it)} \\
+\texttt{set}, \texttt{multiset} & \texttt{for (auto x : s)} (sorted) \\
+\texttt{map} & \texttt{for (auto\& kv : m)} $\to$ \texttt{kv.first}, \texttt{kv.second} \\
+\texttt{unordered\_*} & range-for (no ordering) \\
+\texttt{stack}, \texttt{queue} & \textbf{no iteration} (adapters) \\
+\hline
+\end{tabular}}\\
+\textbf{Range-for variants:} \texttt{T x} (copy), \texttt{T\& x} (mutable ref), \texttt{const T\& x} (read-only, no copy). \texttt{end()} points \emph{one past} the last element.
+
+\textbf{\color{blue}STL algorithms (\texttt{<algorithm>})}
+\texttt{find(first, last, val)} --- linear O(n), unsorted OK, returns iterator (\texttt{== end()} if not found). \texttt{binary\_search(first, last, val)} --- O(log n), \textbf{requires sorted range}, returns \texttt{bool}. \texttt{sort(first, last)} --- ascending by default; pass a comparator (function ptr or lambda) with signature \texttt{bool cmp(T a, T b)} returning true iff \texttt{a} should precede \texttt{b}.
+\begin{lstlisting}[language=C++]
+auto i = find(v.begin(), v.end(), 42);     // O(n), unsorted
+if (i == v.end()) cout << "not found";
+if (binary_search(v.begin(), v.end(), 42)) // O(log n), sorted
+    cout << "found";
+sort(v.begin(), v.end(),
+     [](int a, int b){ return abs(a) < abs(b); });
+\end{lstlisting}
+
+\textbf{\color{blue}Erase-remove idiom}
+\texttt{remove(begin, end, val)} doesn't shrink the container --- it shuffles non-matching elements forward and returns an iterator to the new logical end. The tail is unspecified. Must follow with \texttt{erase} to drop it. \textbf{Why?} \texttt{remove} works through iterators only and can't resize the container (doesn't know how).
+\begin{lstlisting}[language=C++]
+// Remove all occurrences of value 5
+v.erase(remove(v.begin(), v.end(), 5), v.end());
+
+// Remove all matching a predicate
+v.erase(remove_if(v.begin(), v.end(),
+            [](int x){ return x < 0; }),
+        v.end());
+
+// Erase a half-open range [l, r)
+v.erase(v.begin()+l, v.begin()+r);
+
+// Remove consecutive duplicates (sort first for global dedup)
+sort(v.begin(), v.end());
+v.erase(unique(v.begin(), v.end()), v.end());
+\end{lstlisting}
+
+\textbf{\color{blue}\texttt{map}: \texttt{[]} vs \texttt{insert} vs \texttt{find}}\\
+{\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Op} & \textbf{Missing key} & \textbf{Existing key} \\
+\hline
+\texttt{m[k] = v} & inserts \texttt{(k,v)} & \textbf{overwrites} \\
+\texttt{m[k]} (read) & \textbf{inserts default!} & returns existing \\
+\texttt{m.insert(\{k,v\})} & inserts \texttt{(k,v)} & \textbf{no-op} (keeps old) \\
+\texttt{m.at(k)} & throws \texttt{out\_of\_range} & returns existing \\
+\texttt{m.find(k)} & returns \texttt{m.end()} & returns iterator \\
+\hline
+\end{tabular}}\\
+\textbf{Read without inserting:} use \texttt{find} or \texttt{at}. \textbf{Overwrite-on-collision:} use \texttt{m[k]=v} or \texttt{m.insert\_or\_assign(k,v)} (C++17). \textbf{Insert-only-if-absent:} use \texttt{m.insert(\{k,v\})} or \texttt{m.emplace(k,v)}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Miscellaneous
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Miscellaneous}
+
+\textbf{\color{blue}Casting} \texttt{xxx\_cast<to>(expr)}\\
+{\footnotesize
+\begin{tabular}{@{}llll@{}}
+\hline
+\textbf{Cast} & \textbf{Check} & \textbf{Use for} & \textbf{Fail mode} \\
+\hline
+\texttt{static\_cast} & c & related types, primitives & UB if wrong downc \\
+\texttt{dynamic\_cast} & c+r & safe dc (needs $\geq 1$ virtual) & \texttt{nullptr} / \texttt{bad\_cast} \\
+\texttt{const\_cast} & c & add/strip \texttt{const} & UB if truly const \\
+\texttt{reinterpret\_cast} & none & bit reinterpret, unrelated types & almost anything \\
+C-style \texttt{(T)x} & none & \textbf{avoid} --- tries all of the above & silent danger \\
+\hline
+\end{tabular}
+}
+\begin{lstlisting}[language=C++]
+// static_cast: compiles but no runtime check
+Child* cp = static_cast<Child*>(base_ptr);  // UB if not Child
+
+// dynamic_cast: runtime-safe, needs virtual in base
+Child* cp = dynamic_cast<Child*>(base_ptr); // nullptr if wrong
+if (cp) { /* safe to use */ }
+
+// const_cast: strip const for legacy APIs
+foo(const_cast<int*>(const_ptr));           // UB if truly const
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% PART 1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\textbf{\color{blue}Switch statements}
+\begin{lstlisting}[language=C++]
+switch(ch) {
+    case '.': strcat(braille, ".0..00"); break;
+    case ',': strcat(braille, ".0...."); break;
+    default: strcat(braille, ".00.00"); break; }
+\end{lstlisting}
+
+\textbf{\color{blue}\texttt{std::string} essentials}
+\texttt{s.size()}/\texttt{s.length()}, \texttt{s.empty()}, \texttt{s[i]}/\texttt{s.at(i)}, \texttt{s.front()}/\texttt{s.back()}.
+Operators: \texttt{+}, \texttt{+=}, \texttt{==}, \texttt{<}.
+Mutate: \texttt{s.append(t)}, \texttt{s.insert(pos,t)}, \texttt{s.erase(pos,len)}, \texttt{s.replace(pos,len,t)}.
+Search: \texttt{s.find(t)} returns index or \texttt{string::npos}.
+Slice: \texttt{s.substr(pos,len)}.
+Convert: \texttt{stoi(s)}, \texttt{stod(s)}, \texttt{to\_string(n)}, \texttt{s.c\_str()} (for C APIs).\\
+\textbf{stringstream} (\texttt{<sstream>}): \texttt{ss << x << y;} then \texttt{ss.str()}. Parse CSV: \texttt{getline(ss, tok, ',')}.
+
+\textbf{\color{blue}UML $\to$ C++ multiplicity}\\
+{\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{UML} & \textbf{Meaning} & \textbf{C++ member} \\
+\hline
+\texttt{1} & exactly one & value \texttt{T} or ref \texttt{T\&} \\
+\texttt{0..1} & optional & pointer \texttt{T*} (\texttt{nullptr} = none) \\
+\texttt{0..*} / \texttt{*} & many & \texttt{vector<T*>} \\
+\texttt{1..*} & one or more & non-empty \texttt{vector<T*>} \\
+\hline
+\end{tabular}
+}\\
+\textbf{Relationships:} \textit{association} $\to$ \texttt{T*}/\texttt{T\&}; \textit{aggregation} (empty diamond) $\to$ \texttt{vector<T*>}, parts live independently; \textit{composition} (filled diamond) $\to$ \texttt{T} by value, parts destroyed with whole; \textit{inheritance} (empty triangle) $\to$ \texttt{: public Base}.\\
+\textbf{Visibility:} \texttt{+} public, \texttt{-} private, \texttt{\#} protected. Static members underlined. Reading multiplicity: number on \emph{your} side = how many of you relate to one on the other side.
+
+\textbf{\color{blue}Constructor registration pattern}
+Take parent as \texttt{\&} ref in ctor (must exist), store as \texttt{*} ptr (reseatable). Ctor body calls parent's \texttt{add\_x(*this)} so caller never forgets to register. Parent's \texttt{add\_x} takes non-const \texttt{\&} because it stores a mutable \texttt{T*}.
+\begin{lstlisting}[language=C++]
+Plant::Plant(Pot& p, double m) : lives_in(&p), moisture(m) {
+    p.add_plant(*this);  // *this: Plant* -> Plant&
+}
+void Pot::add_plant(Plant& p) { plants.push_back(&p); }
+\end{lstlisting}
+
+\textbf{\color{blue}Enum class (scoped enum)}
+Scoped, strongly typed, no implicit \texttt{int} conversion. Preferred over plain \texttt{enum}.
+\begin{lstlisting}[language=C++]
+enum class Direction { N, S, E, W };
+Direction d = Direction::N;       // must qualify
+int n = static_cast<int>(d);     // explicit cast required
+Direction d2 = static_cast<Direction>(2);  // int -> enum
+// Plain enum (avoid): enum Color { RED, GREEN };
+// RED leaks into enclosing scope, implicitly converts to int
+\end{lstlisting}
+
+\textbf{\color{blue}MakeFile}
+\begin{lstlisting}[language=C++]
+\\ "cannot find rule to make target" always a spelling mistake!
+answer1: answer1.cpp
+	g++ -g -Wall answer1.cpp -o answer1
+clean:
+	rm -f answer1
+\end{lstlisting}
+
+\textbf{\color{blue}CMakeLists.txt}
+\begin{lstlisting}[language=C++]
+cmake_minimum_required(VERSION 4.0)
+project(2023_24)
+
+set(CMAKE_CXX_STANDARD 17)
+
+add_executable(2023_24 answer2.cpp
+        answer2.cpp
+        answer1.cpp)
+\end{lstlisting}
+
+\end{multicols*}
+\end{document}

@@ -1,0 +1,758 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{amssymb}
+ \usepackage{mathptmx} % To save space
+ \usepackage{microtype} % To save space
+\setlength{\parskip}{1pt}        % gap between paragraphs (was a full blank line)
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}       % {left}{before}{after}
+\titlespacing*{\subsection}{0pt}{1pt}{1pt}
+
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\color{blue}}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{red},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Identities
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{:-) Identities}
+
+\textbf{\color{blue}Differentiation Rules}\\
+\textbf{Constant}: $\tfrac{d}{dx}(c) = 0$  \textbf{Power}: $\tfrac{d}{dx}(x^n) = nx^{n-1}$\\
+$\tfrac{d}{dx}e^x = e^x$  $\tfrac{d}{dx}a^x = a^x\ln(a)$\\
+$\tfrac{d}{dx}\ln(x) = \tfrac{1}{x}$  $\tfrac{d}{dx}\log_a(x) = \tfrac{1}{x\ln(a)}$\\
+\textbf{Const. mult.}: $(cf)' = cf'$  \textbf{Sum/Diff}: $(f \pm g)' = f' \pm g'$\\
+\textbf{Product}: $(fg)' = f'g + fg'$\\
+\textbf{Quotient}: $\left(\tfrac{f}{g}\right)' = \dfrac{f'g - fg'}{g^2}$\\
+\textbf{Chain}: $\tfrac{d}{dx}f(g(x)) = f'(g(x))\,g'(x)$  or  $\tfrac{dy}{dx} = \tfrac{dy}{dz}\cdot\tfrac{dz}{dx}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% ML Introduction
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{ML Introduction}
+\textbf{Accuracy} = \# correct predictions / \# test instances \\
+\textbf{MSE} $= \dfrac{1}{N}\displaystyle\sum_{i=1}^{N}(Y_i - \hat{Y}_i)^2$
+
+\textbf{\color{blue}Feature normalisation} \\
+\textbf{Standardisation:} $\tilde{x}_k^{(i)} = \dfrac{x_k^{(i)} - \mu_k}{\sigma_k}$\\
+\textbf{Min-max scaling:} $\tilde{x}_k^{(i)} = \dfrac{x_k^{(i)} - \min(X_k)}{\max(X_k) - \min(X_k)}$
+
+\textbf{\color{blue}Distance metrics (blue examples 2D)} \\
+\textbf{Manhattan ($L^1$):} $d(x^{(i)}, x^{(q)}) = \sum_{k=1}^{K} |x_k^{(i)} - x_k^{(q)}|$  {\color{blue}$|\Delta x| + |\Delta y|$}\\
+\textbf{Euclidean ($L^2$):} $d(x^{(i)}, x^{(q)}) = \sqrt{\sum_{k=1}^{K} (x_k^{(i)} - x_k^{(q)})^2}$  {\color{blue}$\sqrt{\Delta x^2 + \Delta y^2}$}\\
+\textbf{Chebyshev ($L^\infty$):} $d(x^{(i)}, x^{(q)}) = \max_{k=1}^{K} |x_k^{(i)} - x_k^{(q)}|$  {\color{blue}$\max(\Delta x, \Delta y)$}
+
+\textbf{\color{blue}Bias-Variance Trade-off} \\
+\textbf{Variance}: How much does model change if trained on different data. \\
+\textbf{Bias}: How wrong is model about shape of true underlying distribution. \\
+\textbf{Occam's razor}: Always prefer simple over complex.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Decision Trees
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Decision Trees}
+\textbf{Goal:} Approximate discrete classification functions via tree-based representation (= set of IF-THEN rules). Algorithms: ID3, C4.5, CART.
+
+\textbf{\color{blue}General Algorithm (top-down greedy search)}\\
+1. Find optimal splitting rule on training data
+2. Split dataset according to chosen rule
+3. Repeat on each new subset
+
+\textbf{\color{blue}Information Entropy} (uncertainty of a random variable)\\
+$H(X) = -\sum_{k}^{K} P(x_k)\,\log_2(P(x_k))$ (OUTCOME variable) \\
+Also: avg.\ (self-) info required to fully define a random state.
+
+\textbf{\color{blue}Information Gain} (difference between initial entropy and weighted avg.\ entropy of subsets) (SPLIT variable) \\
+$IG = H(\text{dataset}) - \displaystyle\sum_{S \in \text{subsets}} \frac{|S|}{|\text{dataset}|} H(S)$\\
+Binary tree: $IG = H(D) - \!\left(\tfrac{|S_L|}{|D|}H(S_L) + \tfrac{|S_R|}{|D|}H(S_R)\right)$\\
+\textbf{Select split rule that maximises $IG$}.
+
+\textbf{\color{blue}Input Types}\\
+\textbf{Ordered} (real values): split on threshold (e.g.\ weight $< 60$); sort values, only consider splits between examples with different class labels.\\
+\textbf{Categorical}: find most informative feature; create one branch per distinct value.
+
+\textbf{\color{blue}Overfitting prevention}\\
+\textbf{Early stopping}: max depth, min examples per leaf, \ldots\\
+\textbf{Pruning}: grow full tree, then remove branches that don't improve generalisation.
+
+\textbf{\color{blue}Pruning algorithm}\\
+1. Find internal nodes connected only to leaf nodes.
+2. Turn each into a leaf node (majority class label).
+3. Evaluate on validation set; keep pruned version if accuracy $\geq$ unpruned.
+4. Repeat until all such nodes tested.
+
+\textbf{\color{blue}Self-information} (info to determine state of $x$)\\
+$I(x) = \log_2(K) = -\log_2(P(x))$  (since $P(x)=1/K$)\\
+{\color{blue}e.g.} uniform 4 boxes: $-\log_2(0.25)=2$ bits; skewed 97/1/1/1\%: $H=0.2419$ bits.
+
+\textbf{\color{blue}Continuous entropy} (for pdf $f(x)$):\\
+$H(X) = -\int_x f(x)\log_2(f(x))\,dx$\\
+Can be negative (unlike discrete); used in deep learning; pdf often approximated via density estimation.
+
+\textbf{\color{blue}Standard K-NN (uniform weights)}\\
+1. Compute distance from query $x^{(q)}$ to all training points.\\
+2. Take the $K$ closest neighbours.\\
+3. \textbf{Classification}: majority vote.  \textbf{Regression}: mean of neighbour values.
+
+\textbf{\color{blue}Distance-Weighted K-NN}\\
+Closer neighbours should count more. Compute weight $w^{(i)}$ per neighbour, then sum weights by class; predict class with highest total weight.
+
+\textbf{Inverse distance:} $w^{(i)} = \dfrac{1}{d(x^{(i)}, x^{(q)})}$\\
+{\color{blue}Gentle decay --- distant neighbours still contribute.}
+
+\textbf{Gaussian:} $w^{(i)} = \dfrac{1}{\sqrt{2\pi}} \exp\!\left(-\dfrac{d(x^{(i)}, x^{(q)})^2}{2}\right)$\\
+{\color{blue}Aggressive decay --- far neighbours become near-irrelevant; nearest dominates.}
+
+\textbf{\color{blue}Worked example} (query with 5 NNs, labels ×,+,+,×,+; distances 0.6, 0.15, 0.1, 0.1, 0.05)\\
+\textbf{Inverse:} $w = 1.67, 6.67, 10, 10, 20$\\
+$ \sum w_\times = 11.67,\ \sum w_+ = 36.67 \Rightarrow$ predict $+$.\\
+\textbf{Gaussian:} for $d=0.6$: $d^2/2=0.18$, $\exp(-0.18)=0.835$, $w = 0.399 \cdot 0.835 = 0.333$. Similar for others: $w = 0.333, 0.394, 0.397, 0.397, 0.398$.\\
+$ \sum w_\times = 0.730,\ \sum w_+ = 1.190 \Rightarrow$ predict $+$.
+
+\textbf{\color{blue}Key pitfall}: distances are measured in \emph{feature space}, not between labels. Labels are categorical --- never treat + or × as numbers.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Evaluation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Evaluation}
+
+\textbf{Hyperparameter}: model parameter set \emph{before} training, not learned from data.  {\color{blue}e.g.\ $K$ in K-NN, tree max depth.}\\
+\textbf{Goal}: pick values that generalise to unseen data.
+
+\textbf{\color{blue}Right approach: 3-way split}\\
+\textbf{Train / Validation / Test}  (typically 60/20/20 to 80/10/10)\\
+1. Train models with different hyperparameters on \textbf{train} set.\\
+2. Pick best hyperparameters based on \textbf{validation} accuracy.\\
+3. Final evaluation on \textbf{test} set (used only once).\\
+\textbf{Optional}: retrain final model on train+validation combined using chosen hyperparameters, then evaluate on test.
+
+\textbf{\color{blue}Common pitfalls}\\
+\textbf{Test contamination}: any decision informed by the test set breaks evaluation.\\
+\textbf{Oversample-then-split}: oversampling \emph{before} train/test split leaks duplicates across splits $\Rightarrow$ inflated accuracy.  {\color{blue}Always split first, then oversample only the training set.}
+
+\textbf{\color{blue}k-fold cross-validation for limited data}\\
+1. Split dataset into $k$ equal folds.\\
+2. Use 1 fold for testing, $k-1$ folds for training (+ validation if tuning).\\
+3. Repeat $k$ times, each fold serving as test set once.\\
+4. Estimate generalisation by \textbf{averaging} results across all $k$ folds. \\
+5. Can even retrain model on entire dataset, but no clue how it will perform IRL
+
+\textbf{\color{blue}CV recipes (no tuning vs tuning)}\\
+\textbf{Plain $k$-fold CV}: rotate each fold as test once; average 10 test scores. Produces no deployable model --- evaluates the training procedure.\\
+\textbf{Tuning, simple}: each outer iteration splits the 9-fold pool into train (8) + validation (1) to pick hyperparameters, then retrains on all 9 and evaluates on the outer test fold. Rotate outer test fold, average.\\
+\textbf{Tuning, nested}: same as simple, but each outer iteration runs a \emph{full inner CV} on the 9-fold pool to pick hyperparameters. More reliable tuning, much more expensive.\\
+\textit{None of these produce a deployable model directly. To deploy: pick hyperparameter via single CV on full dataset, then retrain on all data. Report performance from the nested/simple CV.}
+
+\textbf{\color{blue}Evaluation metrics}\\
+
+\textbf{\color{blue}Confusion Matrix}\\
+\textbf{Binary}:
+\begin{tabular}{l|cc}
+ & Pred + & Pred $-$ \\ \hline
+Actual + & TP & FN \\
+Actual $-$ & FP & TN \\
+\end{tabular}
+ {\color{blue}FN = missed positive; FP = false alarm.}\\
+\textbf{Multi-class}: $C \times C$ matrix; rows = actual, columns = predicted. For class $c$ as positive:\\
+\textbf{TP}$_c$ = diagonal$[c]$;  \textbf{FN}$_c$ = row $c$ off-diagonal;  \textbf{FP}$_c$ = col $c$ off-diagonal;  \textbf{TN}$_c$ = everything else.
+
+\textbf{\color{blue}Core Metrics}\\
+Accuracy: "Overall, what fraction of predictions are correct?".
+Precision: "When I predict positive, how often am I right?".
+Recall: "Of all actual positives, how many did I catch?". \\
+\textbf{Accuracy} $= \dfrac{TP + TN}{TP + TN + FP + FN} = \dfrac{\text{\# correct}}{\text{\# total}}$  {\color{blue}multi-class: $\sum$ diagonal / total. Misleading if imbalanced!}\\
+\textbf{Precision}$_c = \dfrac{TP_c}{TP_c + FP_c}$  {\color{blue}$= \Pr(\text{actually } c \mid \text{predicted } c)$. High $\Rightarrow$ few FP.}\\
+\textbf{Recall}$_c = \dfrac{TP_c}{TP_c + FN_c}$  {\color{blue}$= \Pr(\text{predicted } c \mid \text{actually } c)$. High $\Rightarrow$ few FN.}\\
+\textbf{Classification error} $= 1 - \text{accuracy}$\\
+{\color{blue}Binary = special case with $C=2$; pick the positive class and apply per-class formulas.}
+
+\textbf{\color{blue}Precision vs Recall trade-off}\\
+High recall, low precision: catches most positives, many false alarms.  {\color{blue}e.g.\ disease screening.}\\
+Low recall, high precision: predictions are trusted, but misses many.  {\color{blue}e.g.\ spam filter.}\\
+\textit{Choose based on cost of FP vs FN.}
+
+\textbf{\color{blue}F-measure} (single-number summary)\\
+$F_1 = \dfrac{2 \cdot P \cdot R}{P + R}$  (harmonic mean of P and R)\\
+$F_\beta = (1 + \beta^2) \cdot \dfrac{P \cdot R}{\beta^2 \cdot P + R}$  {\color{blue}$\beta > 1$ weights recall; $\beta < 1$ weights precision.}
+
+\textbf{\color{blue}Alternative Names}\\
+Precision = PPV.  Recall = Sensitivity = TPR.  Specificity = TNR = $\frac{TN}{TN+FP}$.\\
+FPR = Type I = $\frac{FP}{TN+FP}$.  FNR = Type II = $\frac{FN}{TP+FN}$.
+
+\textbf{\color{blue}Multi-class}\\
+Compute P, R, F$_1$ per class (treat class as +, rest as $-$), then average.\\
+\textbf{Macro-avg}: mean of per-class metrics. Each class weighted equally.\\
+\textbf{Micro-avg}: sum TP/FP/FN across classes, then compute metric. Each instance weighted equally.\\
+\textit{For binary/multi-class (single label): micro-P = micro-R = micro-F$_1$ = accuracy.}
+
+\textbf{\color{blue}Threshold \& ROC}\\
+Classifiers output probabilities; \textbf{threshold} (usually 0.5) maps to labels.\\
+Raise threshold $\Rightarrow$ precision $\uparrow$, recall $\downarrow$, and vice versa.\\
+\textbf{ROC curve}: TPR vs FPR across all thresholds. Top-left = good; diagonal = random. \textbf{AUC} summarises as one number.
+
+\textbf{\color{blue}Regression Metrics}\\
+\textbf{MSE} $= \dfrac{1}{N}\sum_{i=1}^N (Y_i - \hat{Y}_i)^2$  {\color{blue}penalises large errors more than many small ones.}\\
+\textbf{RMSE} $= \sqrt{\text{MSE}}$  {\color{blue}same units as $Y$, easier to interpret.}\\
+\textit{Lower is better (opposite of classification metrics).}
+
+\textbf{\color{blue}Imbalanced dataset}: classes not equally represented. Metrics behave misleadingly.
+
+\textbf{\color{blue}Why metrics break}\\
+\textbf{Accuracy}: dominated by majority class.  {\color{blue}e.g.\ 1000 cl.1 / 100 cl.2, classifier that predicts all cl.1 $\Rightarrow$ $\approx$91\% acc but useless.}\\
+\textbf{Precision (minority)}: tanks when majority FPs flood in, even at fixed classifier behaviour.  {\color{blue}Same per-class error rates, just scaled up $\Rightarrow$ cl.2 precision drops from 75\% to 23\%.}\\
+\textbf{F$_1$}: affected too --- can't tell if low score is from misclassification or imbalance.\\
+\textbf{Macro-recall}: detects if a class is completely missed, but ignores FP.
+
+\textbf{\color{blue}Diagnosis}\\
+\textit{No single metric is enough.} Always inspect the \textbf{confusion matrix} plus multiple metrics.
+
+\textbf{\color{blue}Solutions}\\
+\textbf{Normalised confusion matrix}: divide each row by total examples of that class $\Rightarrow$ per-class rates, independent of class size.\\
+\textbf{Downsampling}: randomly drop majority examples to match minority.  {\color{blue}Loses information.}\\
+\textbf{Upsampling}: duplicate minority examples to match majority.  {\color{blue}No new info; duplicates dominate training.}\\
+\textit{Warning}: resampling before train/test split leaks duplicates across splits $\Rightarrow$ broken evaluation. \textbf{Always split first.} Also, real-world data remains imbalanced, so resampled results may not reflect deployment performance.
+
+\textbf{\color{blue}Overfitting}
+
+\textbf{Underfit} (too simple): high bias, misses patterns.  \textbf{Overfit} (too complex): high variance, memorises noise.  {\color{blue}Model complexity itself can be a hyperparameter.}
+
+\textbf{\color{blue}How to fight overfitting}\\
+\textbf{Right complexity}: use validation set to pick.\\
+\textbf{More data}: reduces variance.\\
+\textbf{Early stopping}: monitor validation error during training, stop when it starts rising.\\
+{\color{blue}See also: pruning (trees), regularisation, dropout.}
+
+\textbf{\color{blue}Sample Error \& Confidence Interval}
+
+\textbf{True error}: $\text{error}_D(h) \equiv \Pr[f(x) \neq h(x)]$ over full distribution $D$.  {\color{blue}What we want.}\\
+\textbf{Sample error}: $\text{error}_S(h) \equiv \dfrac{1}{|S|} \sum_{x \in S} \delta(f(x), h(x))$, where $\delta = 1$ if misclassified, else $0$.  {\color{blue}What we can measure.}
+
+\textbf{\color{blue}$N\%$ Confidence Interval} (for $n \geq 30$)\\
+$\text{error}_S(h) \pm Z_N \sqrt{\dfrac{\text{error}_S(h)\,(1 - \text{error}_S(h))}{n}}$\\
+With probability $N\%$, the true error lies in this interval.
+
+\textbf{\color{blue}Key $Z_N$ values}\\
+\begin{tabular}{l|ccccccc}
+$N\%$  & 50 & 68 & 80 & 90 & 95 & 98 & 99 \\ \hline
+$Z_N$ & 0.67 & 1.00 & 1.28 & 1.64 & 1.96 & 2.33 & 2.58 \\
+\end{tabular}\\
+{\color{blue}Larger $n$ $\Rightarrow$ narrower interval. Remember $Z_{95} = 1.96$ for exams.}
+
+\textbf{\color{blue}Statistical Significance Testing}
+
+\textbf{Goal}: decide whether two classifiers' performance differences are real or just sampling noise.
+
+\textbf{\color{blue}Key concepts}\\
+\textbf{Null hypothesis} ($H_0$): the two algorithms perform the same; observed differences are due to sampling error.\\
+\textbf{p-value}: probability of observing the measured difference (or larger) \emph{assuming $H_0$ is true}.\\
+\textbf{Small p-value} $\Rightarrow$ unlikely under $H_0$ $\Rightarrow$ more confident the difference is real.  {\color{blue}Common threshold: $p < 0.05$.}
+
+\textbf{\color{blue}Common tests}\\
+\textbf{Paired t-test}: two classifiers on $N$ test sets (e.g.\ $N$-fold CV).  {\color{blue}Assumes normality.}\\
+\textbf{McNemar's test}: two classifiers on $N$ items from a \emph{single} test set.\\
+\textbf{Randomisation test}: non-parametric (no normality assumption), more accurate than t-test but computationally expensive.
+
+\textbf{\color{blue}P-hacking \& Benjamini-Hochberg correction}\\
+Running many tests inflates false positives ($\approx 5\%$ of tests pass by chance at $p < 0.05$).\\
+\textbf{Fix} for $M$ experiments:\\
+1. Sort p-values: $p_1 \leq p_2 \leq \dots \leq p_M$.\\
+2. Critical value for $i$-th: $z_i = 0.05 \cdot \dfrac{i}{M}$.\\
+3. Significant iff $p_i < z_i$.\\
+\textit{Separate hypothesis verification from data exploration.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Neural Networks
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Neural Networks}
+
+\textbf{\color{blue}Linear Regression: Loss \& Gradients}\\
+Model: $\hat{y}^{(i)} = ax^{(i)} + b$\\
+\textbf{Sum-of-squares loss}: $E = \dfrac{1}{2}\displaystyle\sum_{i=1}^{N}\left(\hat{y}^{(i)} - y^{(i)}\right)^2$\\
+{\color{blue}$\tfrac{1}{2}$ cancels when differentiating; large errors penalised quadratically; differentiable.}\\
+\textbf{Gradients} (via chain rule):\\
+$\dfrac{\partial E}{\partial a} = \displaystyle\sum_{i=1}^{N}\left(\hat{y}^{(i)} - y^{(i)}\right)x^{(i)}$\\
+$\dfrac{\partial E}{\partial b} = \displaystyle\sum_{i=1}^{N}\left(\hat{y}^{(i)} - y^{(i)}\right)$
+
+\textbf{\color{blue}Training Linear Regression}\\
+\textbf{Multiple LR}: $\hat{y}^{(i)} = \theta_1 x_1^{(i)} + \dots + \theta_K x_K^{(i)} + \theta_{K+1}$\\
+(simple LR = special case with $K=1$)
+
+\textbf{\color{blue}Gradient descent} (iterative)\\
+Update rule: $\theta_j := \theta_j - \alpha \dfrac{\partial E}{\partial \theta_j}$  ($\alpha$ = learning rate, hyperparameter)\\
+For simple LR:\\
+$a := a - \alpha \displaystyle\sum_{i=1}^{N}\left(\hat{y}^{(i)} - y^{(i)}\right)x^{(i)}$\\
+$b := b - \alpha \displaystyle\sum_{i=1}^{N}\left(\hat{y}^{(i)} - y^{(i)}\right)$\\
+{\color{blue}Step in $-$ve gradient direction until convergence.}
+
+\textbf{\color{blue}Gradient} (vector of all partials)\\
+$\nabla_\theta f(\theta) = \left[\tfrac{\partial f}{\partial \theta_1},\ \tfrac{\partial f}{\partial \theta_2},\ \dots,\ \tfrac{\partial f}{\partial \theta_K}\right]^T$
+
+\textbf{\color{blue}Analytical solution} (closed-form, no iteration)\\
+Design matrix $X$ ($N\times(K{+}1)$, last col = 1s), targets $y$ ($N\times 1$):\\
+$\nabla_\theta E(\theta) = X^T(X\theta - y) = 0 \implies \boxed{\theta^* = (X^TX)^{-1}X^Ty}$\\
+{\color{blue}Pro: direct optimum. Con: matrix inversion is $O(K^3)$ --- bad for large $K$/$N$; no analytical solution for NNs.}
+
+\textbf{\color{blue}Artificial Neuron}\\
+$\hat{y} = g(W^T x)$  where $W, x \in \mathbb{R}^{K\times 1}$, $g$ = activation function.\\
+{\color{blue}Bias absorbed by appending $x_{K+1}=1$ with weight $\theta_{K+1}$.}
+
+\textbf{\color{blue}Activation functions}\\
+\textbf{Sigmoid/logistic}: $g(z) = \dfrac{1}{1+e^{-z}}$  squashes $(-\infty,\infty) \to [0,1]$; smooth, differentiable.\\
+\textbf{Threshold (step)}: $g(z) = 1$ if $z > 0$, else $0$.  {\color{blue}Not differentiable $\Rightarrow$ no gradient descent.}
+
+\textbf{\color{blue}Perceptron} (binary classifier, uses threshold activation)\\
+$h(x) = f(W^T x) = \begin{cases}1 & \text{if } W^T x > 0\\ 0 & \text{otherwise}\end{cases}$\\
+\textbf{Learning rule}: $\theta_i \leftarrow \theta_i + \alpha(y - h(x))\,x_i$\\
+{\color{blue}Correct pred $\Rightarrow$ no update. $y=1,h=0 \Rightarrow$ push $W^Tx$ up. $y=0,h=1 \Rightarrow$ push down.}
+
+\textbf{\color{blue}Activation Functions}\\
+\textit{Needed because stacking linear layers collapses to a single linear layer: $W_1(W_2 x) = Ux$. Non-linearity is what gives depth its power.}
+
+\textbf{Linear}: $f(x) = x$  {\color{blue}= no activation.}\\
+\textbf{Sigmoid}: $\sigma(x) = \dfrac{1}{1+e^{-x}}$  range $(0,1)$; smooth threshold.\\
+\textbf{Tanh}: $\tanh(x) = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$  range $(-1,1)$; zero-centred.\\
+\textbf{ReLU}: $f(x) = \max(0, x)$  non-linear despite being linear for $x>0$.\\
+\textbf{Softmax}: $\text{softmax}(z_i) = \dfrac{e^{z_i}}{\sum_k e^{z_k}}$  outputs sum to 1 $\Rightarrow$ probability distribution. {\color{blue}Not element-wise (depends on all inputs).}
+
+\textbf{\color{blue}Loss Functions} (NN training objective)
+
+\textbf{\color{blue}Regression} (continuous output)\\
+\textbf{MSE / L2 loss}: $\text{MSE} = \dfrac{1}{N}\displaystyle\sum_{i=1}^{N}(\hat{y}_i - y_i)^2$\\
+{\color{blue}= 0 iff perfect predictions; pair with linear output activation.}
+
+\textbf{\color{blue}Classification} (discrete output)\\
+\textit{Idea}: maximise likelihood $\prod_i p(y^{(i)}|x^{(i)};\theta)$. Take log $\Rightarrow$ sum, negate $\Rightarrow$ loss to minimise.
+
+\textbf{Binary cross-entropy} (binary classif., Bernoulli):\\
+$L = -\dfrac{1}{N}\displaystyle\sum_{i=1}^{N}\left[y^{(i)}\log\hat{y}^{(i)} + (1-y^{(i)})\log(1-\hat{y}^{(i)})\right]$\\
+{\color{blue}Exponent trick: only the term for the correct class survives ($x^0=1$).}
+
+\textbf{Categorical cross-entropy} (multi-class, one-hot labels):\\
+$L = -\dfrac{1}{N}\displaystyle\sum_{i=1}^{N}\sum_{c=1}^{C} y_c^{(i)}\log(\hat{y}_c^{(i)})$\\
+{\color{blue}Inner sum picks out $\log$(predicted prob of correct class).}
+
+\textbf{\color{blue}Task $\to$ output activation $\to$ loss}\\
+\begin{tabular}{l|l|l}
+Task & Output act. & Loss\\ \hline
+Regression & linear & MSE\\
+Binary classif. & sigmoid & binary CE\\
+Multi-class (1 of $C$) & softmax & categorical CE\\
+Multi-label ($k$ of $C$) & sigmoid (per neur) & binary CE (per lab)\\
+\end{tabular}\\
+\textbf{Multi-class vs multi-label}: classes compete (sum to 1) $\Rightarrow$ softmax; classes independent $\Rightarrow$ sigmoid each.\\
+\textbf{\color{blue}Which to use?}\\
+\textbf{Hidden layers}: ReLU (default, deep nets); tanh/sigmoid also work, more robust (bounded $\Rightarrow$ can't explode).\\
+{\color{blue}Softmax+CE pair: gradient simplifies to $\hat{y}-y$ (clean backprop).}
+
+\textbf{\color{blue}Backpropagation}
+
+\textbf{Goal}: compute $\partial L/\partial W^{[\ell]}$ for every layer to update weights via gradient descent. Key idea: apply chain rule from output back to input, reusing upstream gradients.
+
+\textbf{Batching}: combining the vectors of several datapoints into one matrix to
+improve speed and reduce noise
+
+\textbf{\color{blue}Forward pass} (layer $\ell$, batch convention $Z = XW + B$)\\
+$Z^{[\ell]} = A^{[\ell-1]} W^{[\ell]} + B^{[\ell]}$  (linear)\\
+$A^{[\ell]} = g(Z^{[\ell]})$  (activation; $A^{[0]} = X$)\\
+Final: $\hat{Y} = g_o(Z^{[L]})$, then compute $L(Y, \hat{Y})$.
+
+\textbf{\color{blue}Backward pass} (chain rule)\\
+$\dfrac{\partial L}{\partial W^{[\ell]}} = \dfrac{\partial L}{\partial Z^{[\ell]}} \cdot \dfrac{\partial Z^{[\ell]}}{\partial W^{[\ell]}}$  and  $\dfrac{\partial L}{\partial Z^{[\ell]}} = \dfrac{\partial L}{\partial A^{[\ell]}} \cdot \dfrac{\partial A^{[\ell]}}{\partial Z^{[\ell]}}$
+
+\textbf{\color{blue}Useful identities} (let $\delta = \partial L/\partial Z$)\\
+$Z = xW \Rightarrow \dfrac{\partial L}{\partial W} = x^T\delta$,  $\dfrac{\partial L}{\partial x} = \delta W^T$\\
+$A = g(Z) \Rightarrow \dfrac{\partial L}{\partial Z} = \dfrac{\partial L}{\partial A} \odot g'(Z)$  (element-wise)\\
+\textbf{Activation derivs}: linear $g'(z)=1$;  $\sigma'(z) = \sigma(z)(1-\sigma(z))$;  $\tanh'(z) = 1-\tanh^2(z)$;  $\text{ReLU}'(z) = \mathbb{1}[z>0]$\\
+\textbf{Softmax + CE shortcut}: $\partial L/\partial Z^{[L]} = \tfrac{1}{N}(\hat{Y} - Y)$  {\color{blue}(batch-averaged)}\\
+\textbf{MSE + linear shortcut}: $\partial L/\partial Z^{[L]} = \hat{y} - y$ (per example)
+
+\textbf{\color{blue}Exam recipe} (small net by hand)\\
+1. \textbf{Forward}: compute each $z$ and $a$, then $\hat{y}$ and loss.\\
+2. \textbf{Output gradient}: $\partial L/\partial \hat{y}$ (e.g.\ MSE: $\hat{y}-y$).\\
+3. \textbf{Backprop layer by layer}: multiply by activation derivative to get $\partial L/\partial z$, then by inputs to get $\partial L/\partial w$.\\
+4. \textbf{Update}: $w := w - \alpha\,\partial L/\partial w$.
+
+\textbf{\color{blue}Worked example} (2-2-1 net, ReLU hidden, linear out, no bias, MSE)\\
+Inputs $x = [0.3, 0.9]$, target $y=2.0$, $\alpha=0.4$.\\
+Weights: $W^{[1]} = \begin{bmatrix}0.3 & 0.2\\ -0.9 & 0.6\end{bmatrix}$ (rows = inputs), $W^{[2]} = \begin{bmatrix}-0.2\\ 0.8\end{bmatrix}$.
+
+\textit{Forward}:\\
+$z_1^{[1]} = 0.3(0.3) + 0.9(-0.9) = -0.72 \Rightarrow a_1^{[1]} = \text{ReLU}(-0.72) = 0$\\
+$z_2^{[1]} = 0.3(0.2) + 0.9(0.6) = 0.60 \Rightarrow a_2^{[1]} = 0.60$\\
+$\hat{y} = 0(-0.2) + 0.6(0.8) = 0.48$\\
+Loss (MSE, single ex.): $\tfrac{1}{2}(0.48 - 2)^2 = 1.155$
+
+\textit{Backward}:\\
+$\partial L/\partial \hat{y} = \hat{y} - y = -1.52$\\
+$\partial L/\partial a_j^{[1]} = (\hat{y}-y)\,W_j^{[2]}$:  $\partial L/\partial a_1^{[1]} = -1.52(-0.2) = 0.304$,  $\partial L/\partial a_2^{[1]} = -1.52(0.8) = -1.216$\\
+ReLU deriv: $g'(z_1^{[1]})=0$ (since $z<0$), $g'(z_2^{[1]})=1$\\
+$\partial L/\partial z_1^{[1]} = 0.304 \cdot 0 = 0$,  $\partial L/\partial z_2^{[1]} = -1.216 \cdot 1 = -1.216$\\
+$\partial L/\partial W_{ij}^{[1]} = x_i \cdot \partial L/\partial z_j^{[1]}$:\\
+$ \partial L/\partial W_{11} = 0$,  $\partial L/\partial W_{12} = 0.3(-1.216) = -0.3648$\\
+$ \partial L/\partial W_{21} = 0$,  $\partial L/\partial W_{22} = 0.9(-1.216) = -1.0944$
+
+\textit{Update} ($w := w - \alpha\,\partial L/\partial w$):\\
+$W_{11} = 0.3$ (unchanged),  $W_{12} = 0.2 - 0.4(-0.3648) = 0.346$\\
+$W_{21} = -0.9$ (unchanged),  $W_{22} = 0.6 - 0.4(-1.0944) = 1.038$\\
+{\color{blue}Note: weights into the dead ReLU neuron get zero gradient $\Rightarrow$ no update.}
+
+\textbf{\color{blue}Training NNs: Practical Considerations}
+
+\textbf{\color{blue}Gradient descent variants}\\
+Update rule: $W := W - \alpha\,\dfrac{\partial L}{\partial W}$\\
+\textbf{Batch GD} ($n=N$): gradient over whole dataset. Stable but slow / memory-heavy.\\
+\textbf{Stochastic GD} ($n=1$): one example per update. Fast but very noisy.\\
+\textbf{Mini-batch GD} ($1 < n < N$): \textbf{default in practice}. Averages out noise, fits in memory, exploits GPU parallelism.
+
+\textbf{\color{blue}Adaptive learning rates}\\
+Per-parameter step sizes: bigger steps for rarely-updated params, smaller for frequently-updated. Helps escape saddle points (common in NNs --- min in one dim, max in another --- where vanilla GD stalls).\\
+Common optimisers: \textbf{Adam}, \textbf{AdaDelta}, RMSprop, Adagrad.
+
+\textbf{\color{blue}Learning rate decay}: $\alpha \leftarrow \alpha \cdot d$, $d \in [0,1]$\\
+Smaller steps near minimum $\Rightarrow$ avoid overshooting. Trigger: every epoch / fixed schedule / when val loss plateaus.\\
+{\color{blue}Different from adaptive: decay still gets stuck at saddle points.}
+
+\textbf{\color{blue}Weight initialisation}\\
+\textbf{Biases}: zero.  \textbf{Weights}: must be random \& different (else all neurons compute the same thing $\Rightarrow$ identical updates forever).\\
+\textbf{Normal}: $W \sim \mathcal{N}(0, \sigma^2)$, common $\sigma^2 \in \{1, 0.1\}$.\\
+\textbf{Xavier/Glorot}: $W \sim U\!\left[-\dfrac{\sqrt{6}}{\sqrt{n_j + n_{j+1}}},\ \dfrac{\sqrt{6}}{\sqrt{n_j + n_{j+1}}}\right]$\\
+{\color{blue}Scales weights by fan-in/out so signal variance stays stable through layers --- prevents activations from exploding (wide layers) or vanishing (narrow layers).}
+
+\textbf{\color{blue}Randomness in training}\\
+Sources: random init, GPU thread ordering, rounding. Different runs $\to$ different results.\\
+\textbf{Solutions}: set all random seeds; \emph{also} run multiple seeds and report mean $\pm$ std.
+
+\textbf{\color{blue}Data normalisation} (compute stats on \textbf{training set only}, apply to all splits!)\\
+\textbf{Min-max}: $X' = a + \dfrac{(X - X_{\min})(b-a)}{X_{\max} - X_{\min}}$  (e.g.\ $[0,1]$ or $[-1,1]$)\\
+\textbf{Standardisation (z-norm)}: $X' = \dfrac{X - \mu}{\sigma}$  (mean 0, std 1)\\
+{\color{blue}Done per-feature, not across all features. Helps because $\partial L/\partial W = X^T \partial L/\partial Z$ --- gradient magnitudes (and thus update sizes) are proportional to input scale, so unnormalised features dominate training.}
+
+\textbf{\color{blue}Gradient Checking}\\
+Sanity-check that backprop is implemented correctly. Two ways to estimate $\partial L/\partial w$ independently --- both should agree.
+
+\textbf{Method 1} (from update step):\\
+$w^{(t)} = w^{(t-1)} - \alpha\,\dfrac{\partial L}{\partial w} \implies \dfrac{\partial L}{\partial w} = \dfrac{w^{(t-1)} - w^{(t)}}{\alpha}$
+
+\textbf{Method 2} (numerical, central difference):\\
+$\dfrac{\partial L}{\partial w} \approx \dfrac{L(w + \epsilon) - L(w - \epsilon)}{2\epsilon}$  (small $\epsilon$, e.g.\ $10^{-7}$)\\
+{\color{blue}From the limit definition of derivative; symmetric around $w$ for accuracy.}
+
+If the two values disagree $\Rightarrow$ bug in backprop.
+
+\textbf{\color{blue}Regularisation \& Overfitting Control}
+
+\textit{Goal}: prevent the model from memorising the training data; encourage simpler / smoother solutions that generalise.
+
+\textbf{\color{blue}Network capacity}\\
+More params $\Rightarrow$ more capacity $\Rightarrow$ can memorise data.\\
+\textbf{Underfitting} $\to$ add neurons/layers.  \textbf{Overfitting} $\to$ shrink network.\\
+\textit{Best fix}: more data (often not feasible).
+
+\textbf{\color{blue}Early stopping}\\
+Track val accuracy/loss every epoch; save best model so far; stop if no improvement for $k$ epochs (patience). Implicit regularisation: model never gets time to overfit.
+
+\textbf{\color{blue}L2 regularisation} (weight decay)\\
+$J(\theta) = L(y, \hat{y}) + \lambda\displaystyle\sum_w w^2$  $\Rightarrow$  $w \leftarrow w - \alpha\!\left(\dfrac{\partial L}{\partial w} + 2\lambda w\right)$\\
+{\color{blue}Pull $\propto w$: large weights yanked hard, small weights barely touched. Shrinks all weights, none reach 0. Forces \textbf{smooth} functions (large weights $\Rightarrow$ jagged outputs). Default for NNs.}
+
+\textbf{\color{blue}L1 regularisation}\\
+$J(\theta) = L(y, \hat{y}) + \lambda\displaystyle\sum_w |w|$  $\Rightarrow$  $w \leftarrow w - \alpha\!\left(\dfrac{\partial L}{\partial w} + \lambda\,\text{sign}(w)\right)$\\
+{\color{blue}Constant pull regardless of $|w|$: weak weights walked to exactly 0 and pinned. Produces \textbf{sparse} models $\Rightarrow$ feature selection.}
+
+\textbf{\color{blue}L1 vs L2 (one-liner)}\\
+L2 = "everyone whispers" (smooth, distributed).  L1 = "few shout, rest silent" (sparse, selective).
+
+\textbf{\color{blue}Dropout}\\
+\textbf{Training}: independently set each neuron's activation to 0 with probability $p$ (typ.\ 0.5). Different mask each step.\\
+\textbf{Testing}: use all neurons, no dropping.\\
+\textit{Why it works}: network can't rely on any single neuron $\Rightarrow$ forced to learn \textbf{redundant, distributed} representations. Approximates ensemble of $2^n$ sub-networks.
+
+\textbf{Scaling} (needed because train uses fewer active neurons than test):\\
+\textbf{Classical}: scale activations by $(1-p)$ at \emph{test} time.\\
+\textbf{Inverted dropout} (default in frameworks): scale surviving activations by $\dfrac{1}{1-p}$ during \emph{training}; test time unchanged.\\
+{\color{blue}Both keep $\mathbb{E}[z]$ in next layer consistent between train and test.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Unsupervised Learning
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Unsupervised Learning}
+
+\textbf{\color{blue}What is Clustering?}\\
+Grouping instances in feature space s.t.\ within-group similarity $>$ between-group similarity. Unsupervised: no labels.
+
+\textbf{\color{blue}Applications}\\
+\textbf{Vector quantisation}: compress continuous features into discrete prototypes. {\color{blue}e.g.\ 24-bit colour ($2^{24}$ colours) $\to$ 4-bit (16 colours) via K-Means on pixel RGB values; each pixel replaced by its nearest centroid colour.}
+
+\textbf{\color{blue}K-Means Algorithm}\\
+\textbf{Step 1 --- Initialisation}: randomly select $K$ training examples as initial centroids (avoids empty clusters vs.\ random points).\\
+\textbf{Step 2 --- Assignment}: $c^{(i)} = \arg\min_{k \in \{1,\dots,K\}} \|x^{(i)} - \mu_k\|^2$  (assign each point to nearest centroid).\\
+\textbf{Step 3 --- Update}: $\mu_k = \dfrac{\sum_{i=1}^{N} \mathbf{1}(c^{(i)}=k) \cdot x^{(i)}}{\sum_{i=1}^{N} \mathbf{1}(c^{(i)}=k)}$  (set centroid to mean of assigned points).\\
+\textbf{Step 4 --- Convergence}: stop if $\forall k:\ |\mu_k^{t} - \mu_k^{t-1}| < \epsilon$, else go to Step 2.\\
+Decision boundaries form a \textbf{Voronoi diagram}: each region contains points closest to one centroid.
+
+\textbf{\color{blue}K-Means as Coordinate Descent}\\
+\textbf{Loss}: $L = \dfrac{1}{N}\displaystyle\sum_{i=1}^{N}\|x^{(i)} - \mu_{c^{(i)}}\|^2$  (average \textbf{squared} Euclidean distance, not plain Euclidean).\\
+Step 2 minimises $L$ w.r.t.\ $c$ (assignments), fixing $\mu$. Step 3 minimises $L$ w.r.t.\ $\mu$ (means), fixing $c$. Step 3's minimiser has trivial closed form (= arithmetic mean), so no iterative search needed. Each step is guaranteed to not increase $L$ $\Rightarrow$ convergence.\\
+{\color{blue}Chicken-and-egg: can't optimise both simultaneously, so alternate.}
+
+\textbf{\color{blue}K-Means: Strengths}\\
+Simple, popular, efficient: $O(TKN)$ for $T$ iterations, $K$ clusters, $N$ examples. Since $K \ll N$ and $T \ll N$, effectively linear.
+
+\textbf{\color{blue}K-Means: Weaknesses \& Solutions}\\
+\textbf{Must define $K$}: use elbow method or cross-validation (see below).\\
+\textbf{Local optima / init.\ sensitivity}: same $K$, different init $\to$ different clusters. \textbf{Fix}: run multiple times, keep lowest $L(\Theta)$; or use \textbf{K-means++} (smarter seeding).\\
+\textbf{Requires distance function}: variant \textbf{K-mode} exists for categorical data (centroids = most frequent values).\\
+\textbf{Sensitive to outliers}: outliers pull centroids. \textbf{Fix}: use \textbf{K-medoid} (centroid must be an actual data point $\Rightarrow$ robust).\\
+\textbf{Assumes hyper-spherical clusters}: fails on non-convex shapes (e.g.\ crescents, nested rings). Points equidistant to two centroids may belong to visually different clusters.
+
+\textbf{\color{blue}Selecting $K$: Elbow Method}\\
+Run K-Means for $K = 1, 2, \dots$; plot $L(\Theta)$ vs.\ $K$. Pick $K$ at the ``elbow'' where marginal decrease sharply flattens. $L(\Theta)$ always decreases (= 0 when $K = N$), so raw score alone is insufficient.
+
+\textbf{\color{blue}Selecting $K$: Cross-Validation}\\
+Split into $N$ folds; for each fold, train K-Means on $N{-}1$ folds, evaluate on held-out fold. Average scores across folds for each $K$; pick $K$ with best average. CV addresses K-selection but \textbf{not} local optima --- use multiple restarts per fold for clean signal.
+
+\textbf{\color{blue}Other Clustering Techniques}\\
+\textbf{Hierarchical (agglomerative)}: start with each point as its own cluster, repeatedly merge closest pair. \textbf{Dendrogram} height = distance between clusters at merge. \textbf{Linkage} defines cluster distance: single (min pairwise), complete (max), average, Ward's (min variance increase). \textbf{Divisive}: top-down, less common.\\
+\textbf{Spectral clustering}: builds similarity graph, uses eigenvalues to find clusters. Handles non-convex shapes (e.g.\ interleaved crescents) that K-Means cannot.
+
+\textbf{\color{blue}Density Estimation}\\
+\textbf{Goal}: estimate $p(x)$ from data. \textbf{PDF properties}: $p(x) \geq 0$ (no upper bound), $\int_a^b p(x)\,dx = 1$. Area under curve = total probability = 1; if density is low in one region, it must be higher elsewhere to compensate.\\
+\textbf{Applications}: anomaly detection (flag $x$ where $p(x) < \text{threshold}$; e.g.\ data centre monitoring), generative models.
+
+\textbf{\color{blue}Generative vs Discriminative Models}\\
+\textbf{Generative}: model class-conditional distribution $p(X|y)$. Can generate new samples (``artist''). Convert to classifier via Bayes' rule: $p(y|X) = \dfrac{p(X|y)\,p(y)}{p(X)}$.\\
+\textbf{Discriminative}: directly model $p(y|X)$ (decision boundary only). {\color{blue}e.g.\ NNs, linear regression, decision trees.}
+
+\textbf{\color{blue}Non-parametric Density Estimation}\\
+No assumption about distributional form. Parameters = data points themselves $\Rightarrow$ \# params grows with $N$. Low bias, high variance (follows data closely, prone to noise).
+
+\textbf{\color{blue}Histograms}\\
+Group data into contiguous bins, count occurrences, normalise. Simple but produces \textbf{discontinuous} boundaries. Fewer bins $\Rightarrow$ smoother (high bias, low var); more bins $\Rightarrow$ noisier (low bias, high var). Bin count is a hyperparameter.
+
+\textbf{\color{blue}Kernel (Parzen) Density Estimation}\\
+Place a kernel (window) around each data point and sum contributions:\\
+$\hat{p}(x) = \dfrac{1}{N}\displaystyle\sum_{i=1}^{N} \dfrac{1}{h^D}\,H\!\left(\dfrac{x - x^{(i)}}{h}\right)$\\
+$h$ = bandwidth (window size), $D$ = dimensionality, $h^D$ = volume of window.\\
+\textbf{Box kernel}: $H(u) = 1$ if $|u_j| < \tfrac{1}{2}$ for all $j$, else 0. Like a per-point histogram bucket --- produces jagged estimate.\\
+\textbf{Gaussian kernel}: $\hat{p}(x) = \dfrac{1}{N}\displaystyle\sum_{i=1}^{N} \dfrac{1}{(2\pi h^2)^{D/2}}\exp\!\left(-\dfrac{\|x - x^{(i)}\|^2}{2h^2}\right)$. Smoother result; similar to convolution.\\
+\textbf{Bandwidth $h$}: small $h$ $\Rightarrow$ spiky, overfits (high var, low bias); large $h$ $\Rightarrow$ oversmoothed (low var, high bias). {\color{blue}Analogous to bin width in histograms.}
+
+\textbf{\color{blue}Parametric Density Estimation}\\
+Assume a fixed distributional form; \# params fixed regardless of $N$. High bias (if form is wrong), low variance.
+
+\textbf{\color{blue}Univariate Gaussian}\\
+$\mathcal{N}(x|\mu, \sigma^2) = \dfrac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\dfrac{(x-\mu)^2}{2\sigma^2}\right)$\\
+Fit: $\hat{\mu} = \dfrac{1}{N}\sum x^{(i)}$,  $\hat{\sigma}^2 = \dfrac{1}{N}\sum (x^{(i)} - \hat{\mu})^2$.  {\color{blue}Large $\sigma$ = flat/spread; small $\sigma$ = peaked/tight.}
+
+\textbf{\color{blue}Multivariate Gaussian} ($D$-dimensional)\\
+$\mathcal{N}(\mathbf{x}|\mu, \Sigma) = \dfrac{1}{\sqrt{(2\pi)^D|\Sigma|}}\exp\!\left(-\tfrac{1}{2}(\mathbf{x}-\mu)^T\Sigma^{-1}(\mathbf{x}-\mu)\right)$\\
+Fit: $\hat{\mu} = \dfrac{1}{N}\sum \mathbf{x}^{(i)}$,  $\hat{\Sigma} = \dfrac{1}{N}\sum (\mathbf{x}^{(i)} - \hat{\mu})(\mathbf{x}^{(i)} - \hat{\mu})^T$\\
+$\Sigma$ = covariance matrix; captures correlations and per-dimension spread. The exponent is the squared \textbf{Mahalanobis distance}.
+
+\textbf{\color{blue}Likelihood \& Negative Log-Likelihood}\\
+\textbf{Likelihood}: probability of observing data given model parameters (i.i.d.\ assumption): $\text{likelihood} = p(\mathcal{X}|\theta) = \prod_{i=1}^{N} p(x^{(i)}|\theta)$.\\
+\textbf{NLL}: $\mathcal{L} = -\log p(\mathcal{X}|\theta) = -\sum_{i=1}^{N} \log p(x^{(i)}|\theta)$. Log turns product $\to$ sum (numerical stability: multiplying small probs $\to$ underflow). Negative turns max $\to$ min. {\color{blue}Higher likelihood = better fit.}
+
+\textbf{\color{blue}Gaussian MLE (univariate proof)}\\
+Substitute $\mathcal{N}$ into NLL: $\mathcal{L} = \dfrac{N}{2}\log 2\pi + \dfrac{N}{2}\log\sigma^2 + \dfrac{1}{2\sigma^2}\displaystyle\sum_{i=1}^{N}(x^{(i)} - \mu)^2$\\
+Set $\partial\mathcal{L}/\partial\mu = 0$: $\hat{\mu} = \dfrac{1}{N}\sum x^{(i)}$  Set $\partial\mathcal{L}/\partial\sigma^2 = 0$: $\hat{\sigma}^2 = \dfrac{1}{N}\sum (x^{(i)} - \hat{\mu})^2$\\
+{\color{blue}Log breaks exponential apart; MLE estimators = sample mean and variance.}
+
+\textbf{\color{blue}Mixture Models \& GMMs}\\
+$p(x) = \sum_{k=1}^{K} \pi_k\, p_k(x)$ where $\pi_k$ = mixing proportions, $0 \leq \pi_k \leq 1$, $\sum \pi_k = 1$.\\
+\textbf{GMM}: $p(\mathbf{x}|\theta) = \sum_{k=1}^{K} \pi_k\,\mathcal{N}(\mathbf{x}|\mu_k, \Sigma_k)$.  Parameters: $\theta = \{\pi_k, \mu_k, \Sigma_k : k = 1,\dots,K\}$. $K$ = number of components (hyperparameter). Each component has its own mean, covariance, and weight. Individually they look Gaussian; mixed they can model complex distributions.\\
+\textbf{Why can't we just maximise likelihood directly?} The log-likelihood contains $\log(\sum_k \dots)$ --- the log of a sum prevents isolating each component's parameters. Every parameter update depends on all others (chicken-and-egg). {\color{blue}Solution: EM algorithm.}
+
+\textbf{\color{blue}Expectation-Maximisation (EM) Algorithm}\\
+Same iterative structure as K-Means but with soft assignments and more parameters to update.\\
+\textbf{Step 1 --- Initialisation}: choose $K$, randomly initialise $\theta = \{\pi_k, \mu_k, \Sigma_k\}$ s.t.\ $\sum \pi_k = 1$.\\
+\textbf{Step 2 --- E-Step}: compute \textbf{responsibilities} (soft assignments) for each point $i$ and component $k$:\\
+$r_{ik} = \dfrac{\pi_k\,\mathcal{N}(\mathbf{x}^{(i)}|\mu_k, \Sigma_k)}{\sum_{j=1}^{K} \pi_j\,\mathcal{N}(\mathbf{x}^{(i)}|\mu_j, \Sigma_j)}$  {\color{blue}$r_{ik} \in [0,1]$: how much component $k$ ``explains'' point $i$. Cf.\ K-Means hard $\mathbf{1}(c^{(i)}=k) \in \{0,1\}$.}\\
+\textbf{Step 3 --- M-Step}: update all parameters using responsibilities. Let $N_k = \sum_{i=1}^{N} r_{ik}$ (effective \# points in component $k$).\\
+\textbf{Mean}: $\hat{\mu}_k = \dfrac{1}{N_k}\displaystyle\sum_{i=1}^{N} r_{ik}\,\mathbf{x}^{(i)}$  {\color{blue}(weighted mean; cf.\ K-Means arithmetic mean with hard indicators).}\\
+\textbf{Covariance}: $\Sigma_k = \dfrac{1}{N_k}\displaystyle\sum_{i=1}^{N} r_{ik}(\mathbf{x}^{(i)} - \hat{\mu}_k)(\mathbf{x}^{(i)} - \hat{\mu}_k)^T$\\
+\textbf{Mixing proportion}: $\pi_k = \dfrac{N_k}{N}$  {\color{blue}(fraction of total responsibility = learned prior; K-Means implicitly assumes $\pi_k = 1/K$).}\\
+\textbf{Step 4 --- Convergence}: stop if parameters haven't changed significantly, or NLL has plateaued. {\color{blue}Like K-Means, EM converges to a local optimum (not global).}
+
+\textbf{\color{blue}GMM-EM vs K-Means (summary)}\\
+\begin{tabular}{l|l}
+K-Means & GMM-EM \\ \hline
+Minimise avg.\ squared distance & Maximise log-likelihood \\
+Hard assignment ($\mathbf{1}$) & Soft assignment ($r_{ik}$) \\
+Spherical clusters, equal priors & Non-spherical ($\Sigma_k$), learned priors ($\pi_k$) \\
+Euclidean distance & Mahalanobis distance (direction-dependent) \\
+\end{tabular}\\
+{\color{blue}K-Means = special case of GMM with fixed spherical $\Sigma$ and $\pi_k = 1/K$.}\\
+\textbf{Mahalanobis distance}: $d_M(x, \mu_k) = \sqrt{(x-\mu_k)^T \Sigma_k^{-1}(x-\mu_k)}$. Euclidean = Mahalanobis with $\Sigma = I$. Rescales space per component's shape; appears inside the Gaussian exponent.
+
+\textbf{\color{blue}Selecting $K$ for GMMs}\\
+\textbf{BIC (Bayesian Information Criterion)}: $BIC_K = \mathcal{L}(K) + \dfrac{P_K}{2}\log(N)$\\
+$\mathcal{L}(K)$ = NLL (encourages data fit), $\frac{P_K}{2}\log(N)$ = complexity penalty (Occam's razor). Minimise BIC to select $K$.\\
+\textbf{Parameter count} (2D Gaussians): $P_K = 6K - 1$. Per component: 2 for mean, 3 for covariance ($2\times 2$ symmetric $\Rightarrow$ 3 unique entries), 1 for mixing proportion. The $-1$ is because $\sum \pi_k = 1$ constrains the last $\pi_K$.\\
+\textbf{Cross-validation}: same procedure as K-Means --- train GMM-EM on training folds, evaluate likelihood on validation fold, average across folds, pick best $K$.
+
+\textbf{\color{blue}GMM-EM vs K-Means (shared weaknesses)}\\
+Both require choosing $K$, converge to local optima, and are sensitive to initialisation. Common trick: initialise GMM-EM means from K-Means results.\\
+GMM-EM serves dual purpose: \textbf{density estimation} (model $p(x)$) and \textbf{clustering} (each component = a ``source'' generating data with probability $\pi_k$).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Evolutionary Algorithms
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Evolutionary Algorithms}
+
+\textbf{\color{blue}What is an EA?}
+Optimisation algorithm for \textbf{black-box functions} (no gradient access). Inspired by natural evolution; can be viewed as a \textbf{reinforcement learning} / policy search problem over continuous search space: $\mathbf{x}^* = \arg\max_{\mathbf{x}} f(\mathbf{x})$. Unlike NNs, no closed-form solution exists.
+
+\textbf{\color{blue}Vocabulary}
+\textbf{Gene}: nucleotide sequence coding a trait. \textbf{Genotype}: set of genes (the encoding you manipulate). \textbf{Phenotype}: physiological expression of genotype (what you measure/evaluate). {\color{blue}In CS: you measure the phenotype (e.g.\ robot speed) but influence the genotype (e.g.\ weight vector).}
+
+\textbf{\color{blue}EA Loop}
+1.\ \textbf{Initialise} random population. 2.\ \textbf{Evaluate} fitness of each individual. 3.\ \textbf{Select} parents (ranking/selection). 4.\ \textbf{Cross-over + mutate} best ones to produce offspring; discard worst. 5.\ Replace old population with new one. 6.\ Repeat until convergence.
+
+\textbf{\color{blue}Three Genetic Operators}
+\textbf{Selection}: picks which solutions reproduce. \textbf{Cross-over}: mixes parents' genotypes. \textbf{Mutation}: applies random variations to offspring. Algorithms differ by genotype definition and which operators are used.
+
+\textbf{\color{blue}Algorithm Variants}
+\textbf{Genetic algorithm}: genotype = fixed-length binary string; cross-over = swap portions of string; mutation = random bit flip.\\
+\textbf{Genetic programming}: genotype = program as tree (often LISP); cross-over = swap subtrees; mutation = change symbols in tree.\\
+\textbf{Evolutionary strategies}: genotype = string of floats/doubles; cross-over usually not used; mutation = draw from Gaussian.\\
+\textbf{Modern (EA)}: mix all approaches --- floats, graphs, heterogeneous params, many operator variants.
+
+\textbf{\color{blue}Defining an EA}
+Need: (1) fitness function, (2) genotype \& phenotype representation, (3) selection operator, (4) cross-over operator, (5) mutation operator, plus hyperparameters (population size, etc.).
+
+\textbf{\color{blue}Fitness Function}
+Represents the problem to solve; \textbf{solving = maximising fitness}. Must ensure that the global maximum of $F$ actually corresponds to solving the underlying problem. {\color{blue}e.g.\ Mastermind: $F(x) = p_1 + 0.5\,p_2$ where $p_1$ = correct colour \& position, $p_2$ = correct colour wrong position; solution $\Leftrightarrow F(x) = 4$. The 0.5 weight is a heuristic choice.}
+
+\textbf{\color{blue}Genotype \& Phenotype}
+Represent potential solutions. {\color{blue}e.g.\ Mastermind with $N$ pieces: genotype = binary string of $3N$ bits; phenotype = group bits into triples, convert each to integer $\to$ colour ($0{=}\text{red}, 1{=}\text{yellow}, \dots$). Many other encodings are possible (problem-specific).}
+
+\textbf{\color{blue}Selection Operators}
+
+\textbf{\color{blue}Biased Roulette Wheel}
+$p_i = \dfrac{f_i}{\sum_{j=1}^n f_j}$ (normalise fitness into probabilities). Cumulative: $q_i = \sum_{j=1}^i p_j$. Draw $r \sim U(0,1)$; select $x_i$ s.t.\ $q_{i-1} < r \leq q_i$. Higher fitness $\Rightarrow$ wider slice $\Rightarrow$ more likely to be picked. {\color{blue}Sensitive to absolute fitness values and scale.}
+
+\textbf{\color{blue}Tournament Selection}
+1.\ Randomly draw 2 individuals. 2.\ Select the fitter one. 3.\ Repeat until enough parents.\\
+\textbf{Variants}: draw $>2$ individuals; don't always pick best (stochastic).\\
+\textbf{Advantages}: uses only \textbf{relative} fitness (ordinal comparison ``is $A > B$?''), so invariant to monotonic transformations of fitness. Easy to parallelise.
+
+\textbf{\color{blue}Elitism}
+Keep top fraction ($\sim$10\%) of current generation unchanged in the next generation. \textbf{Guarantee}: best fitness in population can never decrease across generations.
+
+\textbf{\color{blue}Cross-over Operators}
+\textbf{Role}: combine traits of parents. \textbf{Single-point}: randomly pick a split point; swap tails between two parents to produce two children. Variants with multiple split points exist. {\color{blue}Split point position is a random choice; could be anywhere along the string.}
+
+\textbf{\color{blue}Mutation Operators}
+\textbf{Role}: explore nearby solutions (local perturbation). \textbf{Binary strings}: for each bit, draw $r \sim U(0,1)$; flip bit if $r < m$ where $m$ = mutation probability (hyperparameter, often $m = 1/\text{genotype length}$). {\color{blue}Problem-specific mutations can help, e.g.\ swapping groups of 3 bits in Mastermind to move a colour to a different position (probability $m_2$).}
+
+\textbf{\color{blue}Stopping Criteria}
+Stop when: (1) target fitness value reached, (2) predefined number of generations/evaluations exhausted, (3) best fitness stagnates for a predefined number of generations.
+
+\textbf{\color{blue}Mastermind Sum-up (worked example)}
+1.\ Randomly generate $N$ binary strings. 2.\ Evaluate fitness: $F(x) = p_1 + 0.5\,p_2$. 3.\ Select $N/2$ parent pairs (fewer if elitism). 4.\ Cross-over each pair $\to$ offspring. 5.\ Mutate each child. 6.\ Replace population, return to 2.\\
+{\color{blue}With elitism of 2 and population of 10: best fitness monotonically non-decreasing; converges to $F=4$ within $\sim$20--80 generations.}
+
+\textbf{\color{blue}Evolutionary Strategies (ES)}
+Genotype = list of reals (not binary). Parent selection = uniform (no fitness-based selection of parents). Mutation = Gaussian perturbation. No cross-over. Suited to problems with continuous parameters (e.g.\ NN weights).
+
+\textbf{\color{blue}$(\mu + \lambda)$-ES Algorithm}
+1.\ Randomly generate $(\mu + \lambda)$ individuals. 2.\ Evaluate population. 3.\ Select $\mu$ best as parents $x_j$. 4.\ Generate $\lambda$ offspring: $y_i = x_j + \mathcal{N}(0, \sigma)$, $j = \text{randi}(\mu)$. 5.\ New population $= \{y_1, \dots, y_\lambda\} \cup \{x_1, \dots, x_\mu\}$ (parents survive). 6.\ Return to 2.\\
+Typically $\lambda/\mu \approx 5$. Simple variant: $(1+1)$-ES (one parent, one offspring). // Cross-over not mandatory in ES! // E.g., 1k generations, stop before if convergence
+
+\textbf{\color{blue}Choosing $\sigma$ (mutation step size)}
+\textbf{Large $\sigma$}: fast exploration, hard to refine near optimum. \textbf{Small $\sigma$}: slow, prone to local optima.
+
+\textbf{\color{blue}Self-adaptive $\sigma$}
+Include $\sigma$ in the genotype itself: $x'_j = \{x_j, \sigma_j\}$. Mutation becomes:\\
+$\sigma_i = \sigma_j \exp(\tau_0 \mathcal{N}(0,1))$, then $y_i = x_j + \sigma_i \mathcal{N}(0,1)$. Offspring genotype: $y'_i = \{y_i, \sigma_i\}$.\\
+$\tau_0$ = learning rate (hyperparameter); heuristic: $\tau_0 \propto 1/\sqrt{n}$ where $n$ = genotype dimension. {\color{blue}Much less sensitive to $\tau_0$ than to a fixed $\sigma$.}
+
+\textbf{\color{blue}Novelty Search}
+Replace the fitness function with a \textbf{novelty score}: optimise for \emph{novelty}, not performance. Maintains a \textbf{novelty archive} of all solutions seen so far.\\
+$\text{Novelty}(x) = \dfrac{1}{N}\displaystyle\sum_{k=0}^{N} d_k(x)$\\
+= average distance between new solution $x$ and its $N$ nearest neighbours in the archive. Higher novelty $\Rightarrow$ more different from everything seen $\Rightarrow$ preferred.
+
+\textbf{\color{blue}Behavioural Descriptor}
+Characterises the ``type'' of solution (e.g.\ final $x/y$ position of a robot, key-points of a trajectory). Defines the space in which novelty distances are computed. \textbf{Not necessarily linked to the task} (concept of alignment between fitness and descriptor). Multiple solutions can share the same descriptor but have different fitness values. {\color{blue}e.g.\ for a walking robot: descriptor = \# legs used, body shape; not directly the walking speed.}
+
+\textbf{\color{blue}Novelty Search Loop}
+Same EA loop but: evaluation uses \textbf{novelty score} instead of fitness function. Most novel individuals are added to the archive each generation. Archive is used during evaluation to compute distances. {\color{blue}Encourages exploration of diverse solutions rather than greedy fitness maximisation; can escape deceptive fitness landscapes.}
+
+\textbf{\color{blue}Quality-Diversity (QD) Algorithms}
+\textbf{Objective}: learn a large collection of \textbf{diverse} and \textbf{high-performing} solutions in a single optimisation process. Requires: (1) a \textbf{fitness function} to measure performance, (2) a \textbf{behavioural descriptor} (BD) to distinguish solution types.
+
+\textbf{\color{blue}Generic QD Loop}
+1.\ Stochastic selection from collection (uniform or biased by fitness/novelty/curiosity). 2.\ Random mutation (optionally cross-over). 3.\ Evaluation (fitness + BD). 4.\ Tentative addition to collection (keep if improves cell or fills new niche). Repeat.
+
+\textbf{\color{blue}Two Collection Types}
+\textbf{Grid} (MAP-Elites): discretised BD space; each cell holds at most one elite. \textbf{Unstructured archive} (Novelty Search): continuous BD space, no discretisation. Both support advanced mutation and cross-over operators.
+
+\textbf{\color{blue}MAP-Elites}
+Multi-dimensional Archive of Phenotypic Elites. Discretises BD space into a grid and fills each cell with the best solution found for that niche.\\
+\textbf{Addition mechanism}: new solution maps to cell via its BD. If cell empty $\Rightarrow$ add. If occupied $\Rightarrow$ keep solution with higher fitness.\\
+\textbf{Selection}: uniform random over occupied cells (simplest, yet effective).\\
+\textbf{Hyperparameter}: grid resolution (cell size). \textbf{Advantage}: simple to implement. \textbf{Drawback}: density across cells not necessarily uniform.\\
+{\color{blue}e.g.\ hexapod robot: 6D BD (5 bins each) $\Rightarrow$ $5^6 = 15{,}625$ cells; genotype = 36D floats ($6 \times 2 \times 3$ joint params); fitness = forward distance in 5s. Mutation = Gaussian noise on floats $\Rightarrow$ changes both fitness and BD.}
+
+\textbf{\color{blue}Quantifying QD Performance}
+\textbf{Diversity}: archive size (\# occupied cells). \textbf{Performance}: max or mean fitness in archive. \textbf{Convergence speed}: how fast both metrics improve.\\
+\textbf{QD-Score} $= \sum_{\text{solutions in archive}} f(x)$ (assumes $f > 0$); captures both coverage and quality in one number. Trade-offs between diversity and performance can be visualised via a \textbf{Pareto front}.
+
+\textbf{\color{blue}EA Family Recap}
+Genetic algorithms, ES, and EAs all share the same core concepts (population, selection, mutation); they differ only in \textbf{operators} used. Many operators are problem-specific; optimal parameters change per problem. Binary-string GAs are rarely used today; ES and general EAs with float genotypes are more common.
+
+\textbf{\color{blue}Strengths \& Weaknesses of EAs}
+\textbf{Pro}: work on \textbf{black-box problems} (no gradient needed; e.g.\ NN hyperparameter tuning). Good \textbf{exploration}: population diversity helps escape local optima. Easy to \textbf{parallelise} (evaluate individuals independently).\\
+\textbf{Con}: slower than gradient descent when gradient is available and problem is simple (e.g.\ convex).
+
+\end{multicols*}
+\end{document}

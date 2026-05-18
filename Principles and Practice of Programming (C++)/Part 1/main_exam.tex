@@ -1,0 +1,651 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.5in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols}{4}
+
+{\color{red}
+\section*{Exam start - you got this! :-)}
+1) Turn autosave on \newline
+2) Read mark distribution and plan time (20 / \% / 10 or 5)  \newline
+3) Make helpers compile \newline
+4) Read hints and add to bottom
+}
+
+\rule{\linewidth}{0.4pt}
+\section*{MakeFile}
+\begin{lstlisting}[language=C++]
+\\ If warning "cannot find rule to make target" always a spelling mistake!
+
+braille: main.o braille.o
+	g++ -g -Wall main.o braille.o -o braille
+
+main.o: main.cpp braille.h
+	g++ -g -Wall -c (-O3) main.cpp -o main.o
+
+braille.o: braille.cpp braille.h
+	g++ -g -Wall -c (-O3) braille.cpp -o braille.o
+
+clean:
+	rm -f braille
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Headerfile}
+\begin{lstlisting}[language=C++]
+// math_utils.h
+#ifndef MATH_UTILS_H
+#define MATH_UTILS_H
+
+// DECLARATION ONLY
+int addNumbers(int a, int b);
+
+#endif
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++]
+// math_utils.cpp
+#include "math_utils.h" // Include header
+#include <iostream>
+
+// Definitions
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++]
+// main.cpp
+#include "math_utils.h"
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{\#include <iomanip>}
+{\footnotesize
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Action} & \textbf{Old Style (Member Functions)} & \textbf{Sticky?} \\
+\hline
+Set Width & \texttt{cout.width(10);} & NO* \\
+Set Precision & \texttt{cout.precision(2);} & YES \\
+Fixed Point & \texttt{cout.setf(ios::fixed);} & YES \\
+Scientific & \texttt{cout.setf(ios::scientific);} & YES \\
+Align Left & \texttt{cout.setf(ios::left);} & YES \\
+Align Right & \texttt{cout.setf(ios::right);} & YES \\
+\hline
+\end{tabular}
+}
+
+* has to be reset after 1 print
+
+\rule{\linewidth}{0.4pt}
+\section*{Read / Write Files}
+\begin{lstlisting}[language=C++]
+#include <iostream>   
+#include <fstream> // Required for file I/O
+
+using namespace std;
+
+int main() {
+	// 1. Setup variables
+	char ch;
+	ifstream inFile;
+	ofstream outFile;
+
+	// 2. Open the files
+	// Make sure "input.txt" exists in your project folder!
+	inFile.open("input.txt");
+	outFile.open("output.txt");
+
+	// 3. Safety check
+	if (inFile.fail()) {
+		cout << "Error: Could not find 'input.txt'" << endl;
+		return 1; // Return error code
+	}
+
+	cout << "Copying file..." << endl;
+
+	// 4. The loop
+	// inFile.get(ch) reads one character at a time, including spaces and newline
+	// It returns false when it hits the end of file (EOF), stopping the loop.
+	while (inFile.get(ch)) {
+		outFile << ch; // Write the character to the new file
+	}
+
+	// 5. Cleanup
+	inFile.close();
+	outFile.close();
+
+	cout << "Success! Data copied to 'output.txt'" << endl;
+	return 0;
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{cin helpers}
+\begin{lstlisting}[language=C++]
+cin.get();      // Moves pointer forward (Consumes data)
+cin.peek();     // Pointer stays still (Just looks)
+cin.putback(ch);  // Moves pointer backward (Returns data)
+cin.getline(str, size); // Reads the whole line, including spaces, up to size-1 chars (because sentinel character is added)
+
+cin >> string;          // Stops reading at first space. If used in boolean context, evaluates to true if read was successful, else false
+
+// can also do things like
+char word[MAX_LENGTH]; // If only char, will stop after reading one character!
+int frequency;
+while (inFile >> frequency >> word) {
+    if (!strcmp(word, target)) {
+        inFile.close();
+        return frequency;
+    }
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Loops}
+\begin{lstlisting}[language=C++]
+// RULES WITHIN LOOPS:
+// break exits the loop, not the function
+// return exits the whole function (so no need for "break" after already returning in switch statements)
+// continue skips the current loop iteration
+// can use chars and ints to iterate, not floats
+
+// IF ELSE
+if (age >= 18)
+    cout << "Access granted." << endl;
+else
+    cout << "Access denied." << endl;
+    
+// FOR
+for (int i = 0; i < 5; i++)
+	cout << "Iteration number: " << i << endl;
+    
+// WHILE
+int energy = 10;
+while (energy > 0) {
+	cout << "Running... Energy left: " << energy << endl;
+    energy--; // Decrease energy so the loop eventually stops!
+}
+
+// DO WHILE
+do {
+    cout << "Enter the candidate's score: ";
+    cin >> candidate_score;
+    if (candidate_score > 100 || candidate_score < 0)
+        cout << "Score must be between 0 and 100.\n";
+}
+while (candidate_score > 100 || candidate_score < 0);
+
+// SWITCH
+switch(ch) {
+    case '.': strcat(braille, ".0..00"); break;
+    case ',': strcat(braille, ".0...."); break;
+    default: strcat(braille, ".00.00"); break;
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Operators}
+\begin{lstlisting}[language=C++]
+&& (and), || (or), ! (not), == (equality)
+false == 0, true != 0
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Array}
+
+\begin{lstlisting}[language=C++]
+// Make Array}
+int numbers[5]; // Creates space for 5 integers
+int primes[5] = {2, 3, 5, 7, 11}; // initialization
+
+// Creating array
+int arr[3];
+// Storing
+arr[0] = 100; // Put 100 in the first slot
+//Reading
+int x = arr[0]; // x is now 100
+
+// LOOP THROUGH}
+const int SIZE = 5;
+int prices[SIZE] = {10, 20, 30, 40, 50};
+for (int i = 0; i < SIZE; i++) {
+    prices[i] = prices[i] + 5; // Add 5 to every price
+    cout << "Index " << i << " is now: " << prices[i] << endl;
+}
+
+//METHOD ARRAY - ARRAY DECAYS INTO POINTER}
+void printArray(int arr[], int size) {
+    for (int i = 0; i < size; i++) {
+        cout << arr[i] << " " << endl;
+    }
+}
+
+// POINTER CHAR}
+void print_chars(const char *ptr) {
+    while (*ptr != '\0') {
+        printf("%c", *ptr); // Dereference to print
+        ptr++;              // Move to next address
+    }
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Strings!!}
+\begin{lstlisting}[language=C++]
+cannot use = or == on cstrings
+If you can use: <cstring> <cctype> library ->
+To convert a C++-style string to a C-style string (char *) you can use the c_str() method: const char* c_string = cpp_string.c_str();
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{<cstring>}
+\begin{lstlisting}[language=C++]
+#include<cstring>
+// Input strings need to be null-terminated for these functions to work safely!
+
+strcpy(dest, src);      // Copies src into dest. Danger: dest must be big enough!
+strlen(str);            // Returns length of text. Does not count the \0. Equivalently, for C++ -style strings, use str.length()
+strcmp(s1, s2);         // Compares two strings. Returns 0 if they are equal.
+strcat(dest, src);      // Concatenates src onto dest. Danger: dest must have space, otherwise overflows. Adds '\0' at the final position of dest
+sprintf(dest, format, ...); // Formats data into string. Ex: sprintf(buf, "Score: %d", x); Danger: no size check!
+snprintf(dest, size, format, ...); // Safer sprintf - won't overflow. Ex: snprintf(buf, 100, "Score: %d", x);
+
+// FIRST OCCURRENCE of character c in str
+strchr(str, c);         // Returns pointer to it or NULL if not found
+
+// LAST OCCURRENCE
+strrchr(str, c);
+
+// FIRST OCCURENCE SUBSTR
+strstr(haystack, needle)
+
+// COPIES UP TO N CHAR (! careful null term, won't compile if no n passed) 
+strncpy(dest, src, n) // compares strings like dictionary
+// 0 if first n equal, - if des before src alpha
+strncat(dest, src, n) // Concatenates up to n characters (prevents overflow vs strcat), then adds '\0' at the end
+strncmp(s1, s2, n) 1/ Compares first n characters of two strings. Returns 0 if equal, negative if s1 < s2, positive if s1 > s2
+
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{<cctype>}
+\begin{lstlisting}[language=C++]
+#include<cctype>
+toupper(ch); // OR lowerchar - 32;
+tolower(ch); // upperchar + 32;
+isalpha(ch);    // true if alpha
+isdigit(ch);    // true if digit
+isalnum(ch);    // true if alphanumeric (letter or digit)
+ispunct(ch);    // true if punctuation character
+isspace(ch);    // true if whitespace
+islower(ch);    // true if lowercase letter
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Converting int / char}
+\begin{lstlisting}[language=C++]
+char to int: char - '0'
+int to char: int + '0'
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Modifiable vs Read-Only Strings}
+\begin{lstlisting}[language=C++]
+char *s = "Hello"; // Pointer to Literal, read-only memory, null-terminated
+s[0] = 'J';  // CRASH! Can't modify read-only memory
+
+char s[] = "Hello"; // Array on stack, modifiable, null terminated
+s[0] = 'J';  // OK! Now s is "Jello"
+
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Strings without libraries}
+\begin{lstlisting}[language=C++]
+// IF CANNOT USE CSTRING
+// Must loop until you hit the Null Terminator ('\0'). Will be the case if test cases feed "Strings" directly. Only need to add when 1) building arrays char by char ourselves, or 2) using N versions of functions (rare)
+
+// SIMPLE LOOP
+char text[] = "Hello"; // assigns '\0' for chars, NOT for ints!
+int i = 0;
+while (text[i] != '\0') {
+	cout << "Character at i = " << i << " is " << text[i] << endl;
+	i++;
+}
+
+// LENGTH CHECK
+int my_strlen(const char str[]) {
+	int count = 0;
+	while (str[count] != '\0') {
+		count++;
+	}
+	return count;
+}
+
+// COMPARISON
+bool strings_are_equal(const char s1[], const char s2[]) {
+	int i = 0;
+
+    // Loop while both strings still have characters
+	while (s1[i] != '\0' && s2[i] != '\0') {
+		if (s1[i] != s2[i])
+			return false;
+		i++;
+	}
+    // If we get here, one or both strings have ended. They are only equal if BOTH ended at the same time.
+	if (s1[i] == '\0' && s2[i] == '\0')
+		return true;
+	return false;
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Manual Copy}
+\begin{lstlisting}[language=C++]
+void my_strcpy(char dest[], const char src[]) {
+	int i = 0;
+    // Copy char by char
+	while (src[i] != '\0') {
+		dest[i] = src[i];
+		i++;
+	}
+    // Important to close with sentinel character
+	dest[i] = '\0';
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Manual Concatenate}
+\begin{lstlisting}[language=C++]
+void my_strcat(char dest[], const char src[]) {
+	int i = 0;
+	int j = 0;
+
+    // 1. Fast forward to end of dest
+	while (dest[i] != '\0') {
+		i++;
+	}
+    // 2. Append src to dest
+	while (src[j] != '\0') {
+		dest[i] = src[j];
+		i++;
+		j++;
+	}
+	dest[i] = '\0';
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Recursion and backtracking}
+
+\begin{center}
+\fbox{\begin{minipage}{0.9\linewidth}
+\textbf{1. BASE CASES (am I done?)}
+\begin{itemize}
+    \item Found solution? $\rightarrow$ return true
+    \item Dead end? $\rightarrow$ return false
+\end{itemize}
+\end{minipage}}
+
+\vspace{0.3cm}
+$\downarrow$
+\vspace{0.3cm}
+
+\fbox{\begin{minipage}{0.9\linewidth}
+\textbf{2. RECURSIVE CASE (try options)} \\
+for each option:
+\begin{itemize}
+    \item make choice
+    \item ask recursion: ``does this lead to a solution?''
+    \item if YES $\rightarrow$ return true
+    \item if NO $\rightarrow$ undo, try next
+\end{itemize}
+\end{minipage}}
+
+\vspace{0.3cm}
+$\downarrow$
+\vspace{0.3cm}
+
+\fbox{\begin{minipage}{0.9\linewidth}
+\textbf{3. ALL OPTIONS FAILED}
+\begin{itemize}
+    \item return false
+\end{itemize}
+\end{minipage}}
+\end{center}
+
+\begin{lstlisting}[language=C++]
+
+int fibonacci(int number) {
+    // IMPOSSIBLE
+    if (number < 1) {
+        cout << "Please enter a valid integer above zero" << endl;
+        exit(1);
+    } 
+    // BASE CASE
+    else if (number == 1 || number == 2)
+        return 1;
+    // RECUSRIVE PART
+    else
+        return fibonacci(number - 1) + fibonacci(number - 2);
+}
+
+// REVERSE STRING
+void reverseString(char* str, int start, int end) {
+    // BASE CASE: pointers meet or cross
+    if (start >= end) {
+        return;
+    }
+    
+    // RECURSIVE CASE: swap first and last
+    char temp = str[start];
+    str[start] = str[end];
+    str[end] = temp;
+    
+    // Move inward
+    reverseString(str, start + 1, end - 1);
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Linked List}
+\begin{lstlisting}[language=C++]
+// Key: Use Node *&front (reference to pointer) to modify the actual list pointer
+struct Node {
+	char word[50];
+	Node* next; // pointer to next Node
+};
+
+// CREATE a new node
+Node* create_new_node(const char contents[]) {
+	Node* new_node = new Node;
+	strcpy(new_node->word, contents);
+	new_node->next = NULL;
+	return new_node;
+}
+
+// INITIALIZE empty list
+void initialize_list(Node *&front, Node *&rear) {
+	front = rear = NULL;
+}
+
+// ADD TO FRONT
+void add_to_front(Node *&front, Node *&rear, const char word[]) {
+	Node* item = create_new_node(word);
+	if (front == NULL) { // empty list
+		front = rear = item;
+	} else {
+		item->next = front; // link new node to old front
+		front = item; // update front
+	}
+}
+
+// ADD TO REAR
+void add_to_rear(Node *&front, Node *&rear, const char *word) {
+    Node *item = create_new_node(word);
+    if (!front) {                           // empty list
+        front = rear = item;
+    } else {
+        rear->next = item;                  // link old rear to new node
+        rear = item;                        // update rear
+    }
+}
+
+// PRINT LIST
+void print_list(Node *front) {
+    for (Node *current = front; current; current = current->next) {
+        cout << "[" << current->word << "] ";
+    }
+}
+
+// DELETE NODE (by value)
+// Usage: two pointers, one trailing -> update pointers(s), & (previous)
+// Find node, handle special cases (front/rear), delete it
+
+// DELETE ENTIRE LIST
+void delete_list(Node *&front, Node *&rear) {
+    while (front) {
+        Node *link = front->next;
+        delete front;
+        front = link;
+    }
+    rear = NULL;
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Hashmaps}
+\begin{lstlisting}[language=C++]
+// In base function
+bool solve_level(char** level, int height, int width, char* solution) {
+  set<uint64_t> visited;
+  return solve_level_recursive(level, height, width, solution, visited);
+}
+
+// In recursive helper
+bool solve_level_recursive(char** level, int height, int width, char* solution, 
+                          set<uint64_t>& visited) {
+  // Check if we've seen this configuration before
+  uint64_t current_hash = level_hash(level, height, width);
+  if (visited.count(current_hash) > 0)
+    return false;  // Already explored this state
+  
+  // Mark this state as visited
+  visited.insert(current_hash);
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Iterating over STL containers}
+\begin{lstlisting}[language=C++]
+// Works for all STL containers BUT: stack, queue, priority_queue (adapters, no iterators)
+list<string> names = {"Alice", "Bob", "Charlie"};
+for (string name : names) {
+    cout << name << endl;
+}
+
+// Or, equivalently
+array<int, 5>::iterator it;
+for (it=arr1.begin(); it!=arr1.end(); it++)
+    cout << *it << endl;
+
+// Other STL stuff
+find(first, last, val) // doesn't assume it's sorted
+binary_search(first, last, value)} // only works on sorted values
+binary\_search(first, last, value, compare) // only works on sorted values
+
+vector<int> v;
+vector<int>::iterator i = 
+    find(v.begin(), v.end(), 42);
+if (i == v.end()) cout << "not found" << endl;
+
+// if numbers are sorted
+if (binary_search(v.begin(), v.end(), 42)) cout << "found" << endl;
+
+tuple<string, int, bool> t1("Hi", 1, true);
+cout << get<0>(t1) << endl;
+cout << get<10>(t1) << endl; // compiler error
+
+tuple<string, int, bool> t2 = make_tuple("No", 42, false);
+cout << get<0>(t2) << endl;
+
+template <typename T>
+T max(T a, T b) {
+    return (a > b) ? a : b; } // ints / doubles / strings
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Overloaded stream operator}
+\begin{lstlisting}[language=C++]
+// So we can can do cout << code;
+std::ostream& operator<<(std::ostream& out, const StatusCode code) {
+    if (code==StatusCode::InkContent)
+        out << "not enough ink or paper";
+    else if (code==StatusCode::Size)
+        out << "wrong paper size";
+    return out;
+}
+\end{lstlisting}
+
+\rule{\linewidth}{0.4pt}
+\section*{Debugging}
+\begin{lstlisting}[language=C++]
+// COMPILE WITH -g
+g++ -g main.cpp -o my_program
+
+// RUN WITH GDB
+gdb ./my_program
+
+// RUN WITH VALGRIND TO CHECK FOR MEMORY LEAKS:
+valgrind --tool=memcheck --leak-check=full ./solitaire
+\end{lstlisting}
+
+{\footnotesize
+\begin{tabular}{@{}llp{6cm}@{}}
+\hline
+\textbf{Command} & \textbf{Short} & \textbf{Action} \\
+\hline
+break main & b main & Stop execution when it hits the main function. \\
+break 15 & b 15 & Stop execution at line 15. \\
+run & r & Start the program. It runs until it hits a breakpoint or crashes. \\
+next & n & Run the next line of code. (Steps over functions). \\
+step & s & Run the next line. (Steps into functions to see inside them). \\
+finish & fin & Run until the current function returns. \\
+print x & p x & Show the current value of variable x. \\
+continue & c & Resume running until the next breakpoint. \\
+quit & q & Exit the debugger. \\
+\hline
+\end{tabular}
+}
+
+\end{multicols}
+\end{document}

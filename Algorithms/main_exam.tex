@@ -1,0 +1,349 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{graphicx}
+\setlength{\parskip}{1pt}        % gap between paragraphs (was a full blank line)
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}       % {left}{before}{after}
+\titlespacing*{\subsection}{0pt}{1pt}{1pt}
+
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\color{blue}}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% To add TBD
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% If space allows, add section to solve a full recurrence
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Identities
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{:-) Identities}
+
+$1 < \log(N) < N < N^2 < N^3 < \ldots < 2^N < 3^N < \ldots < N! < N^N$
+\textbf{\color{blue}Arithmetic series}
+Constant diff $d$; $\sum_{i=0}^{k-1}(a+id) = S_k = \dfrac{k(a_1+a_k)}{2}$.
+Special: $1+2+\ldots+N = \dfrac{N(N+1)}{2} = \Theta(N^2)$.
+Derivation: forwards + backwards $\Rightarrow$ every pair sums to $a_1+a_k$, so $2S_k = k(a_1+a_k)$.
+Spot: loop work $\uparrow$ by constant each iter (e.g.\ insertion sort $1,2,\ldots,N{-}1$).
+\textbf{\color{blue}Geometric series}
+Constant ratio $r$; $\sum_{i=0}^{k-1} ar^i = \dfrac{a(1-r^k)}{1-r}$ ($r<1$), $= \dfrac{a(r^k-1)}{r-1}$ ($r>1$).
+Derivation: $S_k - rS_k = a - ar^k$, divide by $1-r$.
+\textbf{Infinite ($|r|<1$):} $r^k \to 0 \Rightarrow \sum_{i=0}^{\infty} ar^i = \dfrac{a}{1-r}$. Diverges as $r \to 1$.
+Spot: each term is constant multiple of prev (D\&C tree levels, dynamic-array resizes $1,2,4,8,\ldots$); hash probing $E[C] \leq \dfrac{1}{1-\alpha}$.
+\textbf{\color{blue}Expected value (r.v.)}
+$E[X] = \sum_{i=0}^{\infty} i \cdot P\{X=i\}$.
+\textbf{Tail-sum:} $E[X] = \sum_{i=1}^{\infty} P\{X \geq i\}$ — often easier, bound tail directly.
+Why equiv: substitute $P\{X=i\} = P\{X \geq i\} - P\{X \geq i+1\}$; each $P\{X \geq i\}$ survives exactly once.
+Spot: hashing probes — $P\{C \geq i\} \leq \alpha^{i-1}$, sum geometric tail.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Algorithmic analysis
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Algorithmic analysis (complexity)}
+
+\textbf{Big $O$:} Given functions $f(N)$ and $g(N)$, $g$ is an asymptotic upper bound for $f$, written: $ f(N) = O(g(N)) $ if and only if there are positive constants $c$ and $N_0$ such that: $ 0 \leq f(N) \leq cg(N) \quad \text{for all } N \geq N_0. $ \textbf{Little $o$:} $0 \leq f(N) < cg(N)$ \\
+\textbf{Big $\Omega$:} Given functions $f(N)$ and $g(N)$, $g$ is an asymptotic lower bound for $f$, written: $f(N) = \Omega(g(N))$ if and only if there are positive constants $c$ and $N_0$ such that: $0 \leq cg(N) \leq f(N) \quad \text{for all } N \geq N_0.$ \textbf{Little $\omega$:} $0 \leq cg(N) < f(N)$ \\
+\textbf{Big $\Theta$:} Given functions $f(N)$ and $g(N)$, $g$ is an asymptotic tight bound for $f$, written: $f(N) = \Theta(g(N))$ if and only if there are positive constants $c_1$, $c_2$ and $N_0$ such that: $0 \leq c_1 g(N) \leq f(N) \leq c_2 g(N) \quad \text{for all } N \geq N_0.$ \\
+\textbf{Space complexity:} Algo plus inputs, auxiliary is algo only. \\
+\textbf{Asymptotic complexity:} We're only interested in the highest order term given it will dominate for large enough N. We are not interested in the size of N, but the "structure/order" of it. \\
+\textbf{Recipe:} 1) Best vs. worst case, 2) lower bound of best case and upper bound of worst case are the bounds for any input.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Algorithmic analysis
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Incremental algorithms}
+\textbf{Key ideas:} (1) Find the \textit{subproblems} — break the main problem into smaller, easier pieces. (2) Find the way to build one solution from another. \\
+\textbf{Either:} Solve next smaller problem $\rightarrow$ use subproblem solution to construct full solution. (Insertion Sort) \\
+\textbf{Or:} Construct a small piece of the full solution (simplifies to a subproblem) $\rightarrow$ solve the subproblem. (Selection Sort) \\
+\textbf{Aggregate analysis:} Sum the total cost of all operations across all steps, then divide by $N$ to get the amortized cost per operation. \\
+\textbf{Arithmetic series:} $1 + 2 + \ldots + (N-1) = \dfrac{N(N-1)}{2} = O(N^2)$ \\
+\textbf{Ex. Insertion sort (iterative, worst case):} Loop runs $1,2,\ldots,N-1$ times $\Rightarrow$ total $= \frac{N(N-1)}{2} \Rightarrow \Theta(N^2)$. For any input: $\Omega(N)$, $O(N^2)$. \\
+\textbf{Recursion and substitution:} (1) Write a \textit{recurrence} directly from the code. (2) Solve it — expand until the highest order term in non-recursive form is clear.
+\textbf{Ex. Insertion sort (recursive, worst case):} Base: $T(1)=\Theta(1)$. Recurrence: $T(N)=T(N-1)+(N-1)c+d'$. Substitute $T(N-1)=T(N-2)+(N-2)c+d'$ $\Rightarrow$ $T(N)=T(N-2)+(N-2)c+(N-1)c+2d'$. General form after $i$ substitutions: $T(N)=T(N-i)+(N-i)c+\ldots+(N-1)c+id'$. Set $i=N-1$ $\Rightarrow$ $T(N)=T(1)+(1+2+\ldots+(N-1))c+(N-1)d'$. Since $T(1)=\Theta(1)$ and arithmetic series $=\frac{N(N-1)}{2}$ $\Rightarrow \Theta(N^2)$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Divide and Conquer
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Divide and Conquer}
+
+\textbf{Key idea:} Unlike incremental (one slightly smaller subproblem), D\&C splits into \textit{many} subproblems, solved recursively by reapplying the same method until trivially small. Two flavours (mirror the incremental ones): \\
+\textbf{Either:} (1) Solve the next smaller set of subproblems. (2) Use subproblem solutions to construct the full solution. (Mergesort) \\
+\textbf{Or:} (1) Reconfigure the full problem / produce a partial solution that creates subproblems whose solutions complete the overall solution. (2) Solve the subproblems. (Quicksort) 
+
+\textbf{\color{blue}Recursion trees:} Method for solving D\&C recurrences. Represent the expanded recurrence as a tree where each node is the non-recursive cost of that call. Total time $=$ sum of all nodes $=$ (work per level) $\times$ (\# levels) $+$ base-case level. Top of tree is the cost from the formula itself (setup $+$ combine); subtrees contain the recursive subproblem costs. 
+
+\textbf{\color{blue}Ex. Mergesort (worst case):} Recurrence from code: \\
+$T_{MSort}(N) = \Theta(1)$ \hfill if $N=1$ \\
+$T_{MSort}(N) = T_{MSort}(\lfloor N/2 \rfloor) + T_{MSort}(\lceil N/2 \rceil) + T_{Merge}(N) + d$ \hfill if $N>1$ \\
+Assume $N=2^j$ (always divisible) and use $T_{Merge}(N)=\Theta(N)=Nc$: \\
+$T_{MSort}(N) = 2\,T_{MSort}(N/2) + Nc + d'$ \\
+\textit{Recursion tree:} each level contributes up to $dN$ (dividing) $+ cN$ (merging) $= \Theta(N)$. Height $= \log_2 N$ (e.g.\ $N=8$: $8{\to}4{\to}2{\to}1$ gives $3 = \log_2 8$ levels). Bottom level: $N$ base cases at $\Theta(1)$ each $= \Theta(N)$. \\
+$\Rightarrow T_{MSort}(N) = \Theta(N) \cdot \log_2 N = \Theta(N \log_2 N)$ \\
+Better than insertion sort's $\Theta(N^2)$ worst case (holds for general $N$, not just $N=2^j$).
+
+\textbf{\color{blue}Master Method}
+Solves recurrences of the form: \\
+$T(N) = a\,T(N/b) + f(N)$ \quad with $a \geq 1$, $b > 1$, $f(N)$ asymptotically positive. \\
+Represents a D\&C algorithm that splits into $a$ subproblems of size $N/b$ (floor or ceiling), with $f(N)$ work to divide/combine.
+
+\textbf{\color{blue}Critical constant:} $\log_b a$. Compare $f(N)$ to $N^{\log_b a}$ to find the highest order term (bound on the number of base
+case problems). Intuition: either the \textit{base cases dominate} (bottom of tree, $\Theta(N^{\log_b a})$ leaves), the \textit{root dominates} ($f(N)$), or they tie. The middle of the tree never dominates.
+
+\textbf{\color{blue}Three cases: (Compare T($f(N)$) with T($N^{\log_b a}$)} \\
+\textbf{Case 1} (base cases win): if $f(N) = O(N^c)$ with $c < \log_b a$, then \\
+$T(N) = \Theta(N^{\log_b a})$ \\
+\textbf{Case 2} (tie): if $f(N) = \Theta(N^{\log_b a} \cdot (\log_2 N)^k)$ for some $k \geq 0$, then $T(N) = \Theta(N^{\log_b a} \cdot (\log_2 N)^{k+1})$ \\
+\textbf{Case 3} (root wins): if $f(N) = \Omega(N^c)$ with $c > \log_b a$, then \\
+$T(N) = \Theta(f(N))$ \\
+\textit{Note:} Cases 1 and 3 require $f$ to be \textit{polynomially} smaller/larger than $N^{\log_b a}$ - only the exponent of $N$ matters, $\log N$ factors don't count.
+
+\textbf{\color{blue}Ex. Mergesort (general $N$):} $T(N) = 2T(N/2) + Nc + d'$, so $a=2$, $b=2$, $f(N)=Nc+d'$. Critical constant: $\log_2 2 = 1$, so $N^{\log_b a} = N^1 = N$. Both root and base-case time are $\Theta(N)$ — not Case 1 or 3. Check Case 2: $f(N) = \Theta(N \cdot (\log_2 N)^k)$ holds for $k=0$. Therefore $T_{MSort}(N) = \Theta(N \cdot (\log_2 N)^{0+1}) = \Theta(N \log_2 N)$ \\
+Confirms the earlier result for all $N$, not just $N=2^j$. $\Theta(N \log_2 N)$ is a lower bound for comparison sorting.
+
+\textbf{\color{blue}Mergesort space:} Max recursion depth $= \lceil \log_2 N \rceil + 1$ (stack frames alive at once, each $\Theta(1)$). Merges are non-recursive and free their copies before returning, so only one copy exists at a time — the largest is $\Theta(N)$. Auxiliary $= \Theta(N) + \Theta(\log_2 N) = \Theta(N)$. Adding the input $\Theta(N)$: space complexity $= \Theta(N)$.
+
+\textbf{\color{blue}Ex. Quicksort (``Or'' flavour):} Reconfigure first, then recurse — no combine step. \\
+(1) \textit{Partition} $A_{LR}$ around a \textit{pivot} $k$ so that $A_{LM}$ holds values $< k$ and $A_{MR}$ holds values $\geq k$. After this, no element ever crosses between halves again. \\
+(2) Recursively sort $A_{LM}$ and $A_{MR}$. \\
+\textit{Pivot choice:} ideal pivot is the median (even split), but median is unknown until sorted — uneven splits are unavoidable. Simple choice: $A[R-1]$. Partition $A_{L(R-1)}$, then swap $A[R-1]$ with $A[P]$ so the pivot lands at its final sorted position $P$ and is excluded from the two subproblems ($A_{LP}$, $A_{(P+1)R}$). \\
+\textit{Partition cost:} $\Theta(N)$. \textit{Base cases:} $N=0$ and $N=1$ (uneven splits can produce size-0 subarrays).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Dynamic Programming
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Dynamic Programming}
+
+\textbf{Optimisation problems:} Unlike function (one output per input) or decision (yes/no) problems, optimisation problems have \textit{many} potential solutions, each with an associated value. Goal: find the \textit{optimal value} (and possibly an \textit{optimal solution} — there may be several). Naive approach (check every solution) is usually exponential, so we need smarter methods. \\
+\textit{Examples:} sorting (function), searching (decision), selecting min/max (optimisation).
+
+\textbf{\color{blue}Recipe (DP setup):} (1) Characterise a potential solution. (2) Define the optimal value \textit{recursively} using subproblem optimal values — requires \textit{optimal substructure} (optimal solution built from optimal subsolutions). (3) Define base case(s) separately. (4) Compute.
+
+\textbf{\color{blue}Ex. Rod cutting:} Given rod of length $N$ and price table $P$ where $P[i]$ is the price for length $i$, find max revenue. \\
+\textit{Potential solution:} cuts $\langle i_1, \ldots, i_k \rangle$ with $i_1 + \ldots + i_k = N$ (duplicates allowed). Value $= P[i_1] + \ldots + P[i_k]$. There are $2^{N-1}$ ways to cut (cut-or-not at each of $N-1$ positions). \\
+\textit{Optimal substructure:} cut a first piece of length $i$, optimally solve the remaining rod of length $N-i$. Let $R(N)$ be the optimal value: \\
+$R(N) = 0$ \hfill if $N=0$ \\
+$R(N) = \max_{i=1}^{N}(P[i] + R(N-i))$ \hfill if $N>0$
+
+\textbf{\color{blue}Recursive rod cut — time complexity:} Best $=$ worst (always solves all $N$ subproblems). Recurrence: \\
+$T(N) = T(N-1) + T(N-2) + \ldots + T(0) + Nc + d$ \\
+\textit{Trick to simplify:} write $T(N-1) = T(N-2) + \ldots + T(0) + (N-1)c + d$ and subtract: \\
+$T(N) - T(N-1) = T(N-1) + c \;\Rightarrow\; T(N) = 2T(N-1) + c$ \\
+Substituting repeatedly: $T(N) = 2^i T(N-i) + (2^i - 1)c$. Set $i = N-1$, use $T(1) = T(0) + c + d$: \\
+$\Rightarrow T(N) = \Theta(2^N)$ \\
+\textit{Intuition (recursion tree for $R(N)$):} $2^{N-1}$ leaves, $2^{N-1}$ internal nodes — same subproblems are recomputed exponentially many times. This redundancy is what DP fixes.
+
+\textbf{\color{blue}DP — core idea:} Naive recursion recomputes the same subproblem $\Theta(2^N)$ times. DP solves each subproblem \textit{once} and stores the result. Two flavours:
+
+\textbf{\color{blue}Top-down (memoisation):} Same recursion as naive, but maintain an array $R$ of subproblem solutions. Before solving $R(N)$, check if it's already in $R$ — if yes, return it; otherwise solve, \textit{store before returning}, then return. Storing before returning is the whole trick — forget that and you're back to naive recursion. \\
+\textit{Time:} pruned recursion tree — once $R(N)$ is computed, its subtree never reappears. Reduces to solving $N$ subproblems, each looping over $\leq N$ stored values: $T(N) = T(N-1) + Nd \;\Rightarrow\; \Theta(N^2)$. Same recurrence as iterative insertion sort.
+\textbf{\color{blue}Bottom-up (iterative):} No recursion at all. Once you understand the dependencies (each $R(i)$ needs $R(0), \ldots, R(i-1)$), just fill the array $R$ in ascending order with a loop from smallest to largest. Each subproblem's dependencies are already computed when needed. \\
+\textit{Time:} two nested loops — outer runs $N$ times, inner runs $1, 2, \ldots, N$. Arithmetic series: $c + 2c + \ldots + Nc + d = \frac{N(N+1)}{2}c + d = \Theta(N^2)$. \\
+\textit{Tradeoff:} same complexity as top-down, but easier to implement and no recursion overhead. Top-down only computes subproblems it actually needs; bottom-up computes all of them.
+
+\textbf{\color{blue}Bottom-up $\leftrightarrow$ top-down:} Bottom-up has \textit{two} nested loops: outer loops over all subproblems (ascending), inner tries all choices for one subproblem. To convert to top-down: \textit{replace the outer loop with recursion} (recursive calls descend into smaller subproblems); \textit{keep the inner loop} (still need to try all choices at each subproblem). The recursion handles ``which subproblem''; the loop handles ``which choice''. Add memo check at function entry and store-before-return.
+
+\textbf{\color{blue}Greedy Algorithms:} Don't construct all potential solutions. At each step, make the choice that \textit{looks obviously best} (the \textit{greedy choice}) and commit to it. Behaves like a function problem — one output per input. Faster than DP when it works, but \textit{only valid if the greedy choice provably leads to an optimal solution}. For most problems it doesn't.
+
+\textbf{\color{blue}Disproving a greedy choice:} Just one \textit{counterexample} (an input where the greedy choice fails to give an optimal value) is enough. Often easier than proving correctness — try this first. \\
+\textit{Ex. Rod cutting:} greedy choice ``cut the piece with highest $P[i]/i$ first'' does \textit{not} work — no greedy algorithm solves rod cutting.
+
+\textbf{\color{blue}Proving a greedy choice (Theorem 5.1):} Let there be a (possibly empty) partial solution that is part of an optimal solution. Then there is an optimal solution that includes the partial solution \textit{plus} the greedy choice. Apply inductively $\Rightarrow$ repeating the greedy choice builds an optimal solution. \\
+\textit{Proof outline (exchange argument):} \\
+(1) Let $S$ be an optimal solution containing the partial solution. \\
+(2) If $S$ already includes the greedy choice — done. \\
+(3) Otherwise, construct $S'$ from $S$ by \textit{adding} the greedy choice and \textit{removing} some other choice(s). Show $S'$ is also optimal.
+\textbf{\color{blue}Ex. Fractional Knapsack:} $N$ piles of gems, pile $i$ has weight $W[i]$ and value $V[i]$ (each gem 1g, can take fractional grams from a pile). Knapsack holds $K$ grams. Maximise total value. \\
+\textit{Greedy choice:} repeatedly take as much as possible of the gem with the greatest value-to-weight ratio $V[i]/W[i]$. \\
+\textit{Proof sketch:} Let $x$ be the gem with greatest $V[x]/W[x]$ available, $a_x$ its remaining weight, $K_A$ remaining capacity. Claim: some optimal solution takes $\min(K_A, a_x)$ grams of $x$. Take optimal $T$; if it already takes $\min(K_A, a_x)$ of $x$, done. Otherwise $T$ takes $t_x < \min(K_A, a_x)$. Since $T$ is optimal, $T$ fills the knapsack (otherwise add more $x$). Build $T'$ by adding $d_x = \min(K_A, a_x) - t_x > 0$ grams of $x$ and removing $d_x$ grams of other gems. Since $V[x]/W[x] \geq V[y]/W[y]$ for any removed $y$: $V_{T'} = V_T + V_x - V_o \geq V_T$. So $T'$ is also optimal $\Rightarrow$ greedy choice works. \\
+\textit{Key contrast with rod cutting:} gems already in the knapsack don't constrain future choices (they don't ``interact''); rod cuts do.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Priority Queues
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Priority Queues}
+
+\textbf{Priority queue:} Abstract data type with \texttt{enqueue(k)} and \texttt{dequeue()} (returns max/min). Implemented efficiently via a binary heap — both ops $O(\log N)$. \\
+\textbf{Binary heap:} Complete binary tree stored as an array (level-by-level, left to right). Root at index 0. For element at index $i$: $\text{parent}(i) = \lfloor(i-1)/2\rfloor$, $\text{left}(i) = 2i+1$, $\text{right}(i) = 2i+2$. \\
+\textbf{Heap order property (max-heap):} Every node's key $\geq$ keys of all elements in its subheaps. Root has the maximum. Branches are internally ordered (root to leaf), but \textit{no ordering between siblings/branches}. \\
+\textbf{H.end:} Index of first non-heap position (i.e.\ heap occupies $A[0..H.end{-}1]$).
+
+\textbf{\color{blue}Add(H, k):} Place $k$ at $A[H.end]$, increment $H.end$, then \textit{swim up}: while new node $>$ parent, swap with parent. Worst case: swim from leaf to root $= O(\log N)$.
+
+\textbf{\color{blue}Remove(H) — extract max:} Save $A[0]$. Decrement $H.end$. Copy $A[H.end]$ to $A[0]$. \textit{Sink down} from root: find larger child, if it $>$ current node swap and repeat. Worst case: sink from root to leaf $= O(\log N)$. Sink checks \textit{both} children — no left/right ordering guarantee.
+
+\textbf{\color{blue}Dynamic arrays:} For variable-size queues, use a dynamic array. Start at capacity $C = C_{min}$. When full on add, allocate $2C$ and copy. Resize cost is $\Theta(N)$ but happens rarely — amortised $O(1)$ per add on top of the $O(\log N)$ swim.
+
+\textbf{\color{blue}Amortised analysis:} Determines time over a \textit{sequence} of $N$ operations (e.g.\ adding $N$ elements to an empty heap). Amortised cost per op $=$ total cost $/$ $N$. Like an imaginary procedure that takes the same total time but increases steadily (no spikes). Key rule: total actual cost $\leq$ total amortised cost for \textit{any} sequence.
+
+\textbf{\color{blue}Method 1: Aggregate method (dynamic array):} Separate costs into: (1) saving new element: $c$ per add $= Nc$ total. (2) Copying on resize: $0, c, 2c, 0, 4c, 0, 0, 0, 8c, \ldots$ (copy happens when array is full; doubling from size 1 means resizes at sizes $1, 2, 4, 8, \ldots$). Geometric series: $1 + 2 + 4 + \ldots + 2^k = 2^{k+1} - 1$. Largest resize copies $\leq N{-}1$ elements, so $2^k \leq N{-}1 \Rightarrow$ sum $\leq 2(N{-}1) - 1$. Total: $T_{total}(N) \leq Nc + (2(N{-}1){-}1)c = 3Nc - 3c = O(N)$. Amortised cost per add (resizing only): $T_{total}/N \leq 3c - 3c/N = O(1)$. $\rightarrow$ do a table N / Actual cost / Total actual cost / Total amortised cost. To identify series, add eg flipped bits.
+
+\textbf{\color{blue}Full heap add (with swim):} Adding $i$-th element swims $O(\log i)$. Naive bound: $\sum_{i=1}^{N} O(\log i) = O(N \log N)$. Total time to add $N$ elements to empty heap $= O(N \log N)$. Amortised cost per add $= O(\log N)$.
+
+\textbf{\color{blue}Amortised cost method:} When aggregate is hard or you want different amortised costs per operation type: (1) Choose an amortised cost $a$ per step. (2) Prove total actual cost $\leq Na$ for all $N$. Trial-and-error: $a = 2$ fails (actual exceeds $2N$ at $N = 5, 6, 9$); $a = 3$ works.
+
+\textbf{\color{blue}Method 2: Accounting method:} Maintain a ``pot'' (bank account). Each op pays amortised cost $a$ into the pot; actual costs are withdrawn. Pot must \textit{never go negative}. Steps: (1) Find a scheme to allocate overpayments from cheap ops to future expensive ops. (2) Show actual costs are always covered. Also describe the way how to allocate the overpayments (e.g., always to bit = 1 to be shifted back).\\
+\textbf{Ex. Dynamic array ($a = 3$):} Each add has actual cost 1 (save element), leaving overpayment of 2. Allocate these 2 coins: one pre-pays copying \textit{this} element to the next array, one pre-pays copying one \textit{existing} element. After a resize, the new array starts half full. As it fills, every new element pays for itself $+$ one old element. When full, there are equal numbers of new and old elements $\Rightarrow$ all copy costs are covered. So $a = 3$ suffices $\Rightarrow T_{add}(N) =$ amortised $O(1)$. \\
+\textit{If $a$ doesn't work (pot goes negative), increase $a$ and retry.}
+
+\textbf{\color{blue}Method 3: Potential method:} Like accounting but with a formula instead of intuition. Define a \textit{potential function} $\phi(s)$ mapping states to values (like the bank balance). Amortised cost: $a = c + \phi(s') - \phi(s)$ where $c$ is actual cost, $s$/$s'$ are states before/after. Requirements: $\phi(s_0) = 0$, $\phi(s) \geq 0$ for all $s$, cheap ops increase $\phi$, expensive ops decrease $\phi$. \\
+\textbf{Ex. Dynamic array:} State has $N$ (num elements), $M$ (num copied into current array), $C$ (array size). Choose $\phi(s) = 2(N - M)$. (Why not $N - C$? Because $\phi(s_0) < 0$ for a fresh array.) Tweaked from $N - M$ to $2(N - M)$ so that the change in potential is $+2$ (not $+1$) on a cheap add, matching $a = 3$. \\
+\textbf{Case 1 — no resize:} $N' = N + 1$, $M' = M$, $c = 1$. $a = 1 + 2((N{+}1) - M) - 2(N - M) = 1 + 2 = 3$. \\
+\textbf{Case 2 — resize:} Array full so $N = 2M$. After resize: $N' = 2M{+}1$, $M' = 2M$ (all elements are now ``old'' in the new array), $c = 2M{+}1$ (copy $2M$ elements $+$ save new one). $a = (2M{+}1) + 2((2M{+}1) - 2M) - 2(2M - M) = 2M{+}1 + 2 - 2M = 3$. \\
+Both cases give $a = 3 = O(1) \Rightarrow T_{add}(N) =$ amortised $O(1)$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Dictionaries
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Dictionaries}
+
+\textbf{\color{blue}Binary Search Tree (BST):} Pointer-based binary tree implementing a dictionary. Each node has \textit{key, value, left, right}. BST property: $T.key >$ all keys in $T.left$, $T.key <$ all keys in $T.right$ (recursively). \\
+\textit{Time:} bounded by height $h$. Worst case $h = O(N)$ (degenerates to a linked list). So $T_{search}(N) = O(N)$, $\Omega(1)$; $T_{add}(N) = O(N)$, $\Omega(1)$.
+
+\textbf{\color{blue}Self-balancing trees (AVL, Red-Black):} BSTs that \textit{rebalance} after each insertion to keep height $h = O(\log_2 N)$. Both are BSTs (same search), insert as a leaf using standard BST add, then run a rebalance procedure. $\Rightarrow T_{search} = T_{add} = O(\log_2 N)$. \\
+\textbf{Red-Black Tree properties:} each node has a \textit{colour} (RED/BLACK) plus \textit{parent} pointer. Four invariants: (1) root is BLACK, (2) every leaf (NIL) is BLACK, (3) both children of a RED node are BLACK, (4) all simple paths from any node to its descendant leaves have the same number of BLACK nodes. Together these guarantee $h = O(\log_2 N)$. \\
+\textit{Rebalance after insert:} new leaf is always RED (may violate property 3). Fix by recolouring and/or rotations, walking a pointer up toward the root. Each iteration does $O(1)$ work, at most $O(\log N)$ iterations $\Rightarrow$ rebalance is $O(\log N)$. \\
+\textit{Rotation:} local pointer rearrangement ($O(1)$) that preserves BST ordering but changes tree shape.
+
+\textbf{Hash tables - key idea:} Store elements in an array at index determined by key — direct access in $\Theta(1)$ if no collisions. Requires: (1) a \textit{hash function} $h$ mapping keys to indices $0 \ldots m{-}1$ in $O(1)$, (2) a \textit{collision resolution} strategy. Collisions are inevitable when $|\text{possible keys}| > m$. \\
+\textit{Trivial hashing:} store key $k$ at index $k$. Problem: need an array slot for every possible key (e.g.\ $2^{32}$ for 32-bit ints). Hash functions compress the key space. \\
+\textit{Goal: uniformity} — hash function should spread keys evenly across the table to minimise collisions. Should map \textit{similar} keys to \textit{different} slots. Must run in $O(1)$ w.r.t.\ $N$.
+
+\textbf{\color{blue}Load factor:} $\alpha = N/m$ ($N$ = elements stored, $m$ = table size). Critical for performance.
+
+\textbf{\color{blue}Collision resolution — Chaining:} Each table slot holds a pointer to a linked list. Colliding elements go into the same list. Insert: hash to find the list, search it for existing key (update value if found), else prepend. \\
+\textit{Assumption (Simple Uniform Hashing):} $P\{h(k) = i\}$ is the same for all $0 \leq i \leq m-1$. \\
+\textit{Expected chain length:} $\alpha = N/m$. Search/insert: $O(1)$ to hash $+ O(\alpha)$ to traverse chain. If $\alpha$ kept constant by resizing: $T(N) = O(1)$ expected.
+
+\textbf{\color{blue}Collision resolution — Probing (open addressing):} Elements stored directly in table slots (no linked lists). $N/m \leq 1$ always. On collision, try next slot in \textit{probe sequence} $h(k,0), h(k,1), \ldots, h(k,m{-}1)$ — a permutation of $0 \ldots m{-}1$. Same sequence used for search: finding NIL means key is absent. \\
+\textit{Linear probing:} $h(k,i) = (h'(k) + i) \bmod m$ — just step forward one slot at a time. \\
+\textit{Assumption (Uniform Hashing):} all $m!$ probe-sequence permutations are equally likely. \\
+\textit{Expected probes (unsuccessful search):} $E[C] \leq \frac{1}{1-\alpha}$. Derivation: $P\{C \geq i\} = \frac{N}{m} \cdot \frac{N-1}{m-1} \cdots \frac{N-(i-2)}{m-(i-2)} \leq (N/m)^{i-1} = \alpha^{i-1}$ (each factor $\leq N/m$ since subtracting the same value from numerator and denominator of a proper fraction makes it smaller). Then $E[C] = \sum_{i=1}^{\infty} P\{C \geq i\} \leq \sum_{i=1}^{\infty} \alpha^{i-1} = \frac{1}{1-\alpha}$ (geometric series). \\
+If $\alpha$ kept constant by resizing: $T_{search}(N) = O(1)$ expected, $T_{insert}(N) =$ amortised $O(1)$ (individual inserts may trigger $\Theta(N)$ resize, but averaged over all inserts it's $O(1)$).
+
+\textbf{\color{blue}Expected time (general):} $E[I] = \sum_{i=0}^{\infty} i \cdot P\{I = i\}$, where $I$ is the number of instructions (a random variable depending on the input). Expected time $T(N) = \Theta(E[I])$.
+
+\textbf{\color{blue}Time complexity summary:} 
+\textit{Chaining — best/worst:} Best $\Omega(1)$ (hash $+$ check first element). Worst $O(N)$ (all keys collide into one chain of length $N$). \\
+\textit{Chaining — expected (SUHA):} Expected chain length $= \alpha = N/m$. Each chain equally likely to be searched ($1/m$), each has expected length $N/m$, so $E[C] = \sum_{i=1}^{m} \frac{1}{m} \cdot \frac{N}{m} = \frac{N}{m} = \alpha$. Expected search time $T(N,m) = \Theta(N/m)$. With resizing to keep $\alpha$ constant: $T(N) = O(1)$ expected, insert $=$ amortised $O(1)$.
+
+\textit{Probing — best/worst:} Best $\Omega(1)$ (first probe hits). Worst $O(N)$ (probe sequence starts with all $N$ occupied slots). \\
+\textit{Probing — expected (Uniform Hashing):} Let $C$ = number of probes. $P\{C \geq i\}$ = probability first $i-1$ probes all hit occupied slots. Each factor $\frac{N-j}{m-j} \leq \frac{N}{m}$ (subtracting same value from num.\ and denom.\ of proper fraction makes it smaller), so $P\{C \geq i\} \leq \alpha^{i-1}$. Then: \\
+$E[C] = \sum_{i=1}^{\infty} P\{C \geq i\} \leq \sum_{i=1}^{\infty} \alpha^{i-1} = \sum_{i=0}^{\infty} \alpha^{i} = \frac{1}{1-\alpha}$ \quad (geometric series, $\alpha < 1$) \\
+Sanity: $N=0 \Rightarrow E[C] = 1$ (one probe, always free). $N \to m \Rightarrow E[C] \to \infty$. \\
+With resizing to keep $\alpha$ constant: $T_{search}(N) = O(1)$ expected. $T_{insert}(N) =$ amortised $O(1)$ (occas. $\Theta(N)$ resize amortises out).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Graph Algorithms
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Graph Algorithms}
+
+\textbf{\color{blue}Graph Definition} 
+A \textbf{graph} $G = (V, E)$: $V$ = set of vertices, $E$ = set of unordered pairs $\{u,v\}$ (edges). $u,v$ are \textbf{adjacent} iff $\{u,v\} \in E$. Assumes \textbf{undirected} and \textbf{simple} (no self-loops since edge is a set of two vertices; no multi-edges since $E$ is a set).
+
+\textbf{\color{blue}Adjacency List} 
+Array $A$ of length $|V|$; $A[i]$ = linked list of vertices adjacent to $i$. Each undirected edge appears in \textbf{two} lists. Space: $\Theta(V + E)$. Finding neighbours of $u$: scan $A[u]$ only. Edge existence check: $O(\text{deg}(u))$.
+
+\textbf{\color{blue}Adjacency Matrix} 
+$|V| \times |V|$ matrix $M$; $M_{ij} = 1$ iff edge $ij \in E$. Edge lookup: $O(1)$. Space: $\Theta(V^2)$. Only worthwhile for \textbf{dense} graphs ($E$ close to $V^2$).
+
+\textbf{\color{blue}Time Complexity} 
+$T_{\text{BFS}} = O(V + E)$: each vertex enqueued/dequeued once ($O(V)$); inner loop over adjacency lists totals $2E$ entries across all iterations ($O(E)$). \\
+$T_{\text{DFS}} = \Theta(V + E)$: outer loop $\Theta(V)$; line 15 executes once per vertex $\Theta(V)$; neighbour loop totals $2E$ iterations $\Theta(E)$. \\
+BFS is $O$ (might not reach all vertices); DFS is $\Theta$ (always visits everything). Although $E = O(V^2)$, expressing as $V + E$ is tighter since both quantities are known.
+
+\rule{\linewidth}{2pt}
+\section*{Spanning Trees \& Kruskal's Algorithm}
+
+\textbf{\color{blue}Definitions} 
+\textbf{Tree}: connected, acyclic graph. 
+\textbf{Spanning tree} of $G = (V,E)$: a tree $T = (V, E_T)$ with $E_T \subseteq E$. Connects all vertices using a subset of edges, no cycles. A graph has many spanning trees. 
+\textbf{Weighted graph}: every edge $\{u,v\} \in E$ has a real-valued weight $w(u,v)$. 
+\textbf{MST}: a spanning tree $T = (V, E_T)$ of a connected weighted graph $G$ s.t.\ $\displaystyle\sum_{\{u,v\} \in E_T} w(u,v)$ is minimised. Always has exactly $|V| - 1$ edges.
+
+\textbf{\color{blue}MST Greedy Choice Theorem (Thm 8.1)} 
+Let $T = (V, E_T)$ be an MST of $G$. Let $E_t \subseteq E_T$ (edges chosen so far). If $e_m$ is the min-weight edge in $E - E_t$ s.t.\ $(V, E_t \cup \{e_m\})$ is acyclic, then $E_t \cup \{e_m\} \subseteq$ edges of some MST. 
+
+\textbf{\color{blue}Union-Find (Disjoint Set Forest)} 
+Manages a collection of disjoint sets; each set is a tree with parent pointers. Root identified by \texttt{x.parent = x}. 
+\textbf{MakeSet}$(x)$: \texttt{x.parent $\leftarrow$ x}. Singleton set. 
+\textbf{Find}$(x)$: walk up parent pointers until root (self-loop). Returns the set representative. 
+\textbf{Union}$(x,y)$: \texttt{xroot $\leftarrow$ Find(x)}, \texttt{yroot $\leftarrow$ Find(y)}, set \texttt{xroot.parent $\leftarrow$ yroot}. Merges two sets. 
+\textbf{Naive complexity}: Find and Union both $O(N)$ worst case (chain of length $N$).
+
+\textbf{\color{blue}Union by Rank} 
+Each node stores \texttt{rank} (initially 0). On union: attach lower-rank root under higher-rank root. If equal rank, pick one and increment its rank by 1. Rank increases by 1 (not sum) because attaching one tree under another adds exactly one edge of depth. Keeps trees shallow: height $\leq$ rank.
+
+\textbf{\color{blue}Path Compression} 
+Implemented in \textsc{Find} via recursion: \texttt{if x.parent $\neq$ x then x.parent $\leftarrow$ Find(x.parent); return x.parent}. On the way back up the call stack, every node on the path gets its parent set directly to the root. Flattens tree lazily on each Find call. After compression, rank becomes an \textbf{upper bound} on height (not exact). Rank is never decremented.
+
+\textbf{\color{blue}Combined Complexity} 
+$M$ operations on $N$ elements: $T(N,M) = O(M \cdot \alpha(N))$ where $\alpha$ = inverse Ackermann (essentially constant). Conservative bound: $O(M \log N)$.
+
+\textbf{\color{blue}Kruskal's Algorithm (Alg.\ 8.5)} 
+Input: adjacency list $g$ (connected, weighted). Output: MST $T$. 
+(1) Create UF node for each vertex (\textsc{MakeSet}); enqueue all edges into min-priority queue by weight (each edge once, using $u < v$ guard). 
+(2) While queue not empty: dequeue cheapest edge $(u,v)$. If $\textsc{Find}(u) \neq \textsc{Find}(v)$ (different components $\Rightarrow$ no cycle), add edge to $T$ and $\textsc{Union}(u,v)$. Otherwise skip. 
+Can stop early after $V-1$ edges added.
+
+\textbf{\color{blue}Kruskal's Time Complexity} 
+MakeSet all vertices: $\Theta(V)$. Enqueue all edges: $O(E \log E)$. While loop runs $\Theta(E)$ times: dequeue $O(E \log E)$, Find calls $O(E \log V)$ (conservative UF bound), $V-1$ unions $O(V \log V)$. 
+Total: $\Theta(V) + O(E \log E) + O(E \log V) + O(V \log V)$. Since connected graph $\Rightarrow E \geq V-1$ so $V = O(E)$, simplifies to $O(E \log E) + O(E \log V)$. Since $E < V^2 \Rightarrow \log E < 2\log V = O(\log V)$: 
+$T(E,V) = O(E \log V)$. Bottleneck is sorting/dequeueing edges, not the UF operations.
+
+\begin{center}
+\includegraphics[width=0.9\linewidth]{image1.png}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.9\linewidth]{image2.png}
+\end{center}
+
+\end{multicols*}
+\end{document}

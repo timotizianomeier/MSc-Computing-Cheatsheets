@@ -1,0 +1,59 @@
+name: Compile LaTeX Cheatsheets
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-plain-generic
+
+      - name: Compile all cheatsheets
+        run: |
+          set -e
+          find . -name "*.tex" -not -path "./.git/*" | while IFS= read -r texfile; do
+            dir=$(dirname "$texfile")
+            base=$(basename "$texfile" .tex)
+            echo "==> Compiling $texfile"
+            (cd "$dir" && pdflatex -interaction=nonstopmode "$base.tex" > /dev/null \
+                       && pdflatex -interaction=nonstopmode "$base.tex" > /dev/null)
+          done
+
+      - name: Collect PDFs
+        run: |
+          mkdir -p artifacts
+          find . -name "*.pdf" -not -path "./artifacts/*" -not -path "./.git/*" | while IFS= read -r pdf; do
+            relpath="${pdf#./}"
+            # Flatten path to a single filename, replacing separators and spaces
+            flat=$(printf '%s' "$relpath" | sed 's|/|_|g; s| |_|g; s|(||g; s|)||g')
+            cp "$pdf" "artifacts/$flat"
+          done
+          echo "Collected PDFs:"
+          ls artifacts/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cheatsheet-pdfs
+          path: artifacts/
+          retention-days: 30
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.pdf
+          body: |
+            Auto-compiled cheatsheet PDFs. See [README](README.md) for the full module list.

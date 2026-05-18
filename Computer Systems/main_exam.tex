@@ -1,0 +1,527 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{graphicx}
+\setlength{\parskip}{1pt}        % gap between paragraphs (was a full blank line)
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}       % {left}{before}{after}
+\titlespacing*{\subsection}{0pt}{1pt}{1pt}
+
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\color{blue}}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Identities
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{:-) Identities}
+
+
+\begin{center}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Bits} & 00 & 00 & 00 & 00 & 01 & 01 & 01 & 01 & 10 & 10 & 10 & 10 & 11 & 11 & 11 & 11 \\
+\textbf{(hi/lo)} & 00 & 01 & 10 & 11 & 00 & 01 & 10 & 11 & 00 & 01 & 10 & 11 & 00 & 01 & 10 & 11 \\
+\hline
+\textbf{Hex} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & A & B & C & D & E & F \\
+\hline
+\end{tabular}
+\end{center}
+
+\texttt{1s} $\to$ \texttt{ms} (milli) $\to$ \texttt{\textmu s} (micro) $\to$ \texttt{ns} (nano) $\to$ \texttt{ps} (pico), each $\div 10^3$ // $1\text{KB}=2^{10}\text{B} \to 1\text{MB}=2^{20}\text{B} \to 1\text{GB}=2^{30}\text{B} \to 1\text{TB}=2^{40}\text{B}$, each $\times 2^{10}$. Useful: $1\text{KB}=2^{10}\text{B}$, $4\text{KB}=2^{12}\text{B}$, $4\text{MB}=2^{22}\text{B}$, $32\text{b}=4\text{B}$, $64\text{b}=8\text{B}$. 8 bits $\rightarrow$ 1 byte. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% CPU Organisation \& Operation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{CPU Organisation \& Operation}
+
+\begin{center}
+\includegraphics[width=\linewidth]{image5.png}
+\end{center}
+   \textbf{Registers (R0--R3):} \textbf{IR (Instruction Register):} holds the current instruction fetched from memory. \textbf{ALU:} \textbf{Control Unit:} Decodes instruction (first 4 bits = opcode) and orchestrates all other components. 
+   \textbf{Buses:} \textbf{Internal} — connects CPU components. \textbf{Address} — CPU$\to$RAM, specifies memory location. \textbf{Data} — bidirectional, transfers data between CPU and RAM. \textbf{Control} — CPU$\to$RAM, read/write signals.
+   \textbf{Fetch-Execute Cycle:} $\text{Fetch IR} \rightarrow \text{Decode} \rightarrow \text{Fetch Operands} \rightarrow \text{Execute} \rightarrow \text{Store} \rightarrow \text{Repeat}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Toy Architecture
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Toy Architecture}
+   Architecture is a theoretical concept, we could define a different order of instructions (e.g., REG, MEM, OPCODE).
+
+\textbf{\color{blue}Direct Addressing}
+\texttt{[OPCODE: 4-bit | REG: 2-bit | ADDRESS: 10-bit]} For the address, we take the "rightmost" of first hex number.
+Used for: \texttt{LOAD}, \texttt{STORE}, \texttt{ADD}, \texttt{SUB}, \texttt{GOTO}, \texttt{IFZER}, \texttt{IFNEG} \textbf{\color{blue}Indirect Addressing}
+\texttt{[OPCODE: 4-bit | REGn: 2-bit | REGm: 2-bit | UNUSED: 8-bit]} Used when operand is a register rather than a memory address.
+\textbf{Example:} \texttt{CEABH} = \texttt{1100 1110 1010 1011} $\rightarrow$ \texttt{SUB R3, [R2]} (unused: \texttt{10101011})
+
+\begin{center}
+\includegraphics[width=\linewidth]{image2.png}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Pentium Registers and Addressing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Pentium Registers and Addressing}
+
+\textbf{\color{blue}Registers \& Data Types}
+8 GP 32-bit regs: \texttt{eax}--\texttt{edx}, \texttt{esi}/\texttt{edi}, \texttt{esp} (stack ptr), \texttt{ebp} (base ptr). ``e'' = extended 32-bit. Sub-registers: \texttt{ax}/\texttt{ah}/\texttt{al} etc.\ for \texttt{eax}--\texttt{edx} only. Also \texttt{eip} (PC), \texttt{eflags} (zf, sf, of, cf).
+\begin{center}
+\includegraphics[width=\linewidth]{image3.png}
+\end{center}
+\textbf{Types:} byte (8), word (16), dword (32), qword (64). Both operands must be \textbf{same size}. Some instructions implicitly use reg pairs (\texttt{dx:ax}, \texttt{edx:eax}).
+
+\textbf{\color{blue}Memory \& Instruction Format}
+\textbf{Byte addressable, little endian} (LS byte at lowest addr). Non-aligned access works but slower (extra bus ops).
+\begin{center}
+\includegraphics[width=\linewidth]{image4.png}
+\end{center}
+\texttt{label: opcode Dest, Src ; comment} (NASM/Intel syntax). Label value = address.
+\textbf{Data directives:} initialised \texttt{db}/\texttt{dw}/\texttt{dd} (specify value), uninitialised \texttt{resb}/\texttt{resw}/\texttt{resd} (specify count). \texttt{equ} = compile-time constant, no memory.
+
+\textbf{\color{blue}Addressing Modes}
+\textbf{Register:} operand in reg — fastest. \textbf{Immediate:} constant in instruction; \textbf{cannot} be dest. Suffixes: \texttt{H}=hex, \texttt{B}=bin. Variable name as imm $\to$ its address substituted.
+\textbf{Memory:} \texttt{[Base + Scale*Index + Disp]}. Base: any GP reg. Index: any except \texttt{esp}. Scale: 2/4/8 only. Disp: constant. All parts optional/reorderable. E.g.\ \texttt{[ebx+4*ecx]}, \texttt{[ebp+2*edi+age]}. Size prefix: \texttt{byte}/\texttt{word}/\texttt{dword [...]}.
+\textbf{Constraint:} src and dst \textbf{cannot both be memory} — at least one must be reg.
+\textbf{Direct:} \texttt{[constant]} for global vars. E.g.\ \texttt{mov eax,[users]}, \texttt{[list+22]}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Pentium Programming
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Pentium Programming}
+
+\textbf{\color{blue}Arithmetic \& Flags}
+\texttt{imul dst,src} $\to dst\!=\!dst\times src$; \texttt{imul dst,src,imm} $\to dst\!=\!src\times imm$. Dest must be reg; word/dword only.
+
+\textbf{\color{blue}Divide, Shifts \& Sign Extension}
+\texttt{idiv opr} (reg/mem, \textbf{no imm}). Implicit dividend: byte $\to$ \texttt{ax}, word $\to$ \texttt{dx:ax}, dword $\to$ \texttt{edx:eax}. Quotient in \texttt{al}/\texttt{ax}/\texttt{eax}, remainder in \texttt{ah}/\texttt{dx}/\texttt{edx}. Sign-extend before dividing; guard div-by-zero.
+\texttt{sal dst,n} ($\times 2^n$), \texttt{sar dst,n} ($\div 2^n$); $n$ = imm or \texttt{cl}.
+\texttt{cbw}: al$\to$ax. \texttt{cwde}: ax$\to$eax. \texttt{cdq}: eax$\to$edx:eax. Fills with sign bit.
+
+\textbf{\color{blue}Logical \& Booleans}
+\texttt{and} (clear bits), \texttt{or} (set bits), \texttt{xor} (toggle), \texttt{not} (invert). \texttt{test dst,src} = \texttt{and} but flags only. Booleans: False $=$ \texttt{00H}, True $=$ \texttt{FFH}; bitwise ops act as logical.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Pentium Methods
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Pentium Methods}
+
+\textbf{\color{blue}System Stack} 
+Grows \textbf{downward} (push $\to$ lower addresses). \texttt{esp} = top of stack (must always be \textbf{even/word-aligned}). \texttt{ebp} = base/frame pointer — anchored for the duration of a method, used to access params \& locals.
+
+\textbf{\color{blue}Push / Pop} 
+\texttt{push word}: esp$-$2, mem[esp]$=$val. \texttt{push dword}: esp$-$4, mem[esp]$=$val. 
+\texttt{pop word}: val$=$mem[esp], esp$+$2. \texttt{pop dword}: val$=$mem[esp], esp$+$4. 
+\texttt{pushfd}/\texttt{popfd}: push/pop \texttt{eflags}. Only word/dword operands — bytes need special handling (push a word, then \texttt{mov} byte into it).
+
+\textbf{\color{blue}Calling Convention (Caller \& Callee Roles)} 
+\textbf{Caller:} (1) Push params right-to-left (rightmost first). (2) Push object instance (if method). (3) \texttt{call}. (4) After return: remove params with \texttt{add esp,N}. (5) Result is in \texttt{eax} (\texttt{ax}/\texttt{al} for 16/8-bit). \\
+\textbf{Callee:} (1) Method entry (frame setup). (2) Save registers. (3) Execute body. (4) Result $\to$ \texttt{eax}. (5) Restore registers. (6) Method exit (frame teardown). (7) \texttt{ret}.
+
+\textbf{\color{blue}Method Entry / Exit (Prologue \& Epilogue)} 
+\begin{lstlisting}
+push ebp        ; save caller's frame pointer
+mov  ebp, esp   ; set new frame pointer
+sub  esp, N     ; allocate N bytes for locals //
+mov  esp, ebp   ; deallocate locals
+pop  ebp        ; restore caller's frame pointer
+ret             ; pop return address into eip
+\end{lstlisting}
+
+\textbf{\color{blue}Stack Frame Layout} 
+After method entry, with \texttt{ebp} anchored: 
+\texttt{[ebp+8]}, \texttt{[ebp+12]}, \ldots = \textbf{params} (1st, 2nd, \ldots in push order, i.e.\ left-to-right in source) 
+\texttt{[ebp+4]} = \textbf{return address} 
+\texttt{[ebp]} = \textbf{saved caller's ebp} 
+\texttt{[ebp-4]}, \texttt{[ebp-8]}, \ldots = \textbf{local variables} 
+\texttt{esp} = current top (moves; \texttt{ebp} stays fixed for whole method).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Pentium I/O
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Pentium I/O}
+
+\textbf{\color{blue}I/O Port Addressing} 
+\textbf{Separate I/O space:} I/O ports have their own address space (distinct from RAM). Pentium provides 64K 8-bit ports (0--65535). Access via special instructions (\textbf{privileged}, Ring 0 only): \texttt{in ax, 20} (read 16-bit from port 20 into \texttt{ax}); \texttt{out 35, al} (write 8-bit from \texttt{al} to port 35). Control bus signals whether transfer targets I/O or memory space. 
+\textbf{Memory-Mapped I/O (alternative):} I/O ports occupy part of the normal memory address space — no special instructions needed, use ordinary \texttt{mov}.
+
+\textbf{\color{blue}Four I/O Schemes} 
+\textbf{Programmed I/O:} CPU busy-polls device's control port until ready, then transfers — wastes CPU cycles. 
+\textbf{Interrupt-Driven I/O:} CPU initiates transfer then does other work; device fires interrupt when done — CPU-efficient for small transfers. 
+\textbf{DMA I/O:} CPU initiates block transfer; DMA controller moves data directly to/from RAM, interrupts CPU when block complete. Time $= 1\ \text{interrupt} + N \times \text{mem access}$ vs.\ interrupt I/O: $N \times \text{interrupt time}$. 
+\textbf{I/O Processor:} Dedicated co-processor handles complex I/O autonomously.
+
+\textbf{\color{blue}Cycle-Stealing (DMA)} 
+When CPU and DMA controller both request memory simultaneously, DMA gets priority — stalls CPU briefly but overall much faster for bulk transfers.
+
+\textbf{\color{blue}Calling the Interrupt Handler} \
+On any interrupt, CPU automatically: (1) completes current instruction, (2) pushes \texttt{eflags} onto stack, (3) \textbf{clears IF} (disables further interrupts), (4) pushes \texttt{eip} (return address), (5) jumps to handler via IDT. 
+Return: \texttt{iret} — pops \texttt{eip} + \texttt{eflags} (restoring IF), resuming interrupted code. \textbf{Programmer must} save/restore all other registers used in handler.
+
+\textbf{\color{blue}Types of Interrupt} 
+\textbf{1 External (async):} I/O device sends interrupt vector (32--255) to CPU via bus — fires at any time. 
+\textbf{2 CPU Exception (sync):} Illegal op, divide-by-zero etc.\ — vectors 0--18. 
+\textbf{3 Software INT (sync):} Explicit \texttt{int n} instruction; triggers handler at IDT[n]. Used for \textbf{system calls} — switches Ring 3$\to$0 so user code can request privileged kernel operations (write, read, exit\ldots). Args in \texttt{eax} (syscall nr), \texttt{ebx}, \texttt{ecx}, \texttt{edx}.
+
+\textbf{\color{blue}Enabling \& Disabling Interrupts} 
+\texttt{sti} — sets IF (bit 9 of \texttt{eflags}), re-enables interrupts. Call early in handler to allow other devices to be serviced. \\
+\texttt{cli} — clears IF, disables interrupts. Use to protect a \textbf{critical section} when bottom-half updates data shared with top-half:
+\begin{lstlisting}
+cli              ; disable: top-half can't fire
+mov [shared], eax ; update safely
+sti              ; re-enable
+\end{lstlisting}
+Both \texttt{cli}/\texttt{sti} are \textbf{privileged} (Ring 0 only).
+
+\textbf{\color{blue}Printer Driver Example (Interrupt-Driven)} \\
+\begin{center}
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\begin{tabular}{r|c|c|c|c|c|c|c|c|l}
+ & \textbf{7} & \textbf{6} & \textbf{5} & \textbf{4} & \textbf{3} & \textbf{2} & \textbf{1} & \textbf{0} & \\
+\hline
+\texttt{Control} & \textcolor{red}{E} & & \textcolor{red}{W} & & & & & & \texttt{80004444H} \\
+\hline
+\texttt{Data}    & & & & & & & & & \texttt{80004445H} \\
+\end{tabular}
+\end{center}
+\vspace{-4pt}
+{\scriptsize E=error (bit 7), W=busy/write (bit 5). Set W=1 to print char in data port; controller resets W and fires interrupt on done.}
+\textbf{Bottom-half} (user task): write 1st char to data port $\to$ set W=1 $\to$ \texttt{OS.SUSPEND}. \textbf{Top-half} (handler): \texttt{sti} $\to$ advance \texttt{strptr} $\to$ if not end-of-string: write next char + set W=1; else \texttt{OS.RESUME} bo-ha $\to$ \texttt{iret}.
+
+\begin{center}
+\includegraphics[width=\linewidth]{image99.png}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Introduction
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Introduction}
+
+\textbf{\color{blue}OS Design Challenges (4 Characteristics)} Sharing, Concurrency, Non-determinism, Storing data
+
+\textbf{\color{blue}OS Facilities}
+\textbf{Program Control} (shells, command language, e.g.\ \texttt{ls | grep}); \textbf{Program Interaction} (pipes, semaphores, locks, monitors); \textbf{Virtual Memory} (space multiplexing $\to$ larger than real RAM); \textbf{File System} (long-term, symbolic names); \textbf{Simplified I/O} (device independence); \textbf{Network Comm} (message passing, shared memory); \textbf{Accounting}; \textbf{Protection} (prevent access to unallocated resources).
+
+\textbf{\color{blue}Kernel} Core of OS: most-used functions, always in memory, runs in \textbf{privileged mode} (full HW access) vs.\ user-mode processes.
+
+\textbf{\color{blue}Kernel Architectures}
+\textbf{Monolithic} 
+\quad \textbf{+} efficient in-kernel calls, shared memory between components.
+\quad \textbf{--} complex; no protection between kernel components (one bug $\to$ whole system).
+\textbf{Microkernel} 
+\quad \textbf{+} small kernel $\to$ fewer bugs, reduced attack surface; clean server interfaces; servers can crash/restart without killing kernel. 
+\quad \textbf{--} high IPC overhead (every service = cross-process message). 
+\textbf{Hybrid}; mix — some servers in kernel mode, some in user mode. More structured than monolithic; cheaper IPC than pure microkernel.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Processes \& Threads
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Processes \& Threads}
+
+\textbf{multiprogramming} (which also allows user to perform different activities at once)).
+
+\textbf{\color{blue}Process Creation \& Termination}
+\textbf{Created by:} system init, user request, syscall by running process (\texttt{fork}/\texttt{clone}). Types: foreground (interactive) vs background (\textbf{daemons}). \textbf{Terminated by:} normal completion, \texttt{exit()} syscall, abnormal exit (illegal instruction, memory violation), aborted by another process (\texttt{kill -9}, \texttt{SIGKILL} — cannot be caught/ignored), or \textbf{never} (real-time loops).
+
+\textbf{\color{blue}Five-State Process Model}\\
+\textbf{New} $\xrightarrow{\text{enable}}$ \textbf{Ready} $\xrightarrow{\text{scheduled}}$ \textbf{Running} $\xrightarrow{\text{exit}}$ \textbf{Terminated}\\
+Running $\xrightarrow{\text{blocking op (I/O, semaphore)}}$ \textbf{Waiting} $\xrightarrow{\text{event arrived}}$ Ready\\
+Running $\xrightarrow{\text{preempted (timer IRQ)}}$ Ready
+
+\textbf{\color{blue}PCB (Process Control Block)}
+Kernel data structure storing all process state. Contents: PID, state (ready/running/waiting), priority, PC, saved registers (context data), memory pointers (page table base, code/data/stack), I/O status (pending requests, allocated devices), file management (open files, working dir), accounting (CPU time used, limits).
+
+\textbf{\color{blue}Process Switch Implementation}
+(1) HW pushes PC, PSW (Processor Status Word: flags, priority) onto stack. (2) HW jumps to handler address from interrupt vector. (3) Asm routine saves remaining regs to PCB, calls device-specific ISR. (4) C interrupt service runs (reads/writes/buffers data). (5) \textbf{Scheduler} decides which process runs next. (6) C returns to asm. (7) Asm loads new process's state from its PCB, resumes.
+
+\textbf{\color{blue}Context Switch Cost}
+\textbf{Direct — two components:} (1) register save/restore (each reg = memory access), (2) memory management (page table swap, TLB flush). Many regs $\to$ (1) dominates; few regs $\to$ (2) dominates.
+\textbf{Thread switch:} (1) only — no page table/TLB change (shared address space).
+\textbf{Indirect:} post-switch cache/TLB/branch predictor cold $\to$ misses until new working set loads.
+\textbf{CPU Utilisation} $= 1 - p^n$. E.g.\ $p=0.8$, want $\leq 10\%$ waste: $0.8^n = 0.1 \Rightarrow n = \log_{0.8} 0.1 \approx 10$.
+
+\textbf{\color{blue}Scheduling} Pre vs. non-preemptive
+
+\textbf{\color{blue}Threads}
+\textbf{Per-process (shared):} address space, global vars, open files, child processes, pending alarms, signals/handlers, accounting.
+\textbf{Per-thread (private):} PC, registers, stack ptr, execution state (running/ready/\ldots).
+\textbf{Cross-process:} same + \textbf{load} new page table ptr (don't need to save old — already in PCB, never changes mid-execution) $\to$ TLB flush.
+
+\textbf{\color{blue}Thread Implementations}\\
+\textbf{User-level (ULT):} managed by user-space library; kernel sees one process. Fast creation but can block whole process
+\textbf{Kernel-level (KLT):} managed by OS; kernel schedules individual threads. blocking/page fault only affects one thread but more expensive. \textbf{Hybrid (M:N):} possible.
+
+\textbf{\color{blue}Switch Cost Hierarchy}
+ULT switch $<$ KLT switch $<$ process switch $<$ process creation. Key factor: thread switches skip page table/TLB swap (shared address space). Process switches pay full indirect cost (cold caches).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Synchronisation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Synchronisation}
+
+\textbf{\color{blue}Process Interaction}
+\textbf{Sharing} — mutual exclusion needed for shared objects.
+\textbf{Synchronisation} — P1 signals P2 that event occurred.
+\textbf{Communication} — data exchange via bounded buffer (producer blocks when full, consumer blocks when empty). All three are closely related.
+
+\textbf{\color{blue}Key Definitions}
+\textbf{Race condition:} result depends on interleaving of threads/processes accessing shared data.
+\textbf{Critical section:} code that (1) reads shared memory AND (2) updates it based on what it read. Must be protected.
+\textbf{Deadlock:} processes wait for each other in a cycle — none can proceed.
+\textbf{Starvation:} a process is perpetually denied access despite being ready.
+
+\textbf{\color{blue}Interleaving Count}
+$k$ threads with $n_1, n_2, \ldots, n_k$ instructions: $\dfrac{(n_1 + n_2 + \cdots + n_k)!}{n_1! \cdot n_2! \cdots n_k!}$
+
+\textbf{\color{blue}Critical Section Requirements}
+\textbf{Mutual exclusion} — at most one process inside at a time.
+\textbf{Progress} — no process \emph{outside} CS may block others from entering; if CS is free, entry must be granted immediately.
+\textbf{Bounded waiting} — no process waits forever.
+No assumptions about relative speed of processes.
+
+\textbf{\color{blue}Critical Section Solutions (progression)}
+\textbf{1.\ Disable interrupts} (\texttt{cli}/\texttt{sti}): no preemption $\to$ no interleaving. Single-core only, kernel-only (Ring 0), dangerous if held long, freezes all I/O.
+\textbf{2.\ Busy waiting} (spinlocks)
+\textbf{3.\ Atomic operations:}
+\textbf{4.\ Locks (TSL):} \texttt{TSL L} atomically reads old value of \texttt{L}, sets \texttt{L}$=$1, returns old value. Lock $=$ \texttt{TSL L; BNZ LOCK} (spin until old value was 0). Unlock $=$ \texttt{MOV \#0, L}. Spinlock $=$ busy waiting.
+\textbf{5.\ Sema}
+
+\textbf{\color{blue}Producer-Consumer (3 semaphores)}\\
+\texttt{mutex}$=$1 (binary: mutual exclusion on buffer, only needed if buffer size $>$ 1), \texttt{space}$=$N (empty slots), \texttt{item}$=$0 (filled slots).\\
+\texttt{down} blocks at 0: producer blocks when \texttt{space}$=$0 (full), consumer blocks when \texttt{item}$=$0 (empty). Need two counting semaphores because \texttt{down} only blocks at 0 — need two different blocking thresholds. Always: \texttt{space} + \texttt{item} $=$ N.
+\begin{lstlisting}
+init(mutex, 1); init(space, N); init(item, 0);
+Producer:             OR           Consumer:
+  produce item  OR                   down(item)   // block if empty
+  down(space)  // block if full  OR  down(mutex)
+  down(mutex)                     OR fetch item
+  deposit item                    OR up(mutex)
+  up(mutex)                       OR up(space)    // signal: +1 slot
+  up(item)     // signal: +1 item OR consume item
+\end{lstlisting}
+\textbf{Order matters:} \texttt{down(space/item)} \emph{before} \texttt{down(mutex)} — otherwise hold mutex while blocked $\to$ deadlock.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Deadlocks
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Deadlocks}
+
+\textbf{\color{blue}Definition \& Conditions}
+Set of processes deadlocked if each waits for an event only another in the set can cause. \textbf{4 necessary conditions} (all must hold; necessary but not sufficient): (1) \textbf{Mutual exclusion} — resource used by $\leq 1$ process. (2) \textbf{Hold \& wait} — holder may request more. (3) \textbf{No preemption} — can't forcibly take resources. (4) \textbf{Circular wait} — cycle of processes each waiting for next's resource.
+
+\textbf{\color{blue}Management Strategies}
+\textbf{(a) Ignore (Ostrich):} if rare, cheaper to ignore (Unix/Windows). \textbf{(b) Detection \& recovery:} let it happen, fix after. \textbf{(c) Dynamic avoidance:} grant only when safe (Banker's). \textbf{(d) Prevention:} structurally break one condition.
+
+\textbf{\color{blue}Detection \& Recovery}
+\textbf{Resource allocation graph:} $R \to P$ = held by, $P \to R$ = waiting for. Cycle $\Rightarrow$ deadlock (single-instance resources). DFS from each node; mark arcs to avoid revisit.
+\textbf{Recovery:} \textbf{preemption} (take resource if state saveable), \textbf{rollback} (restore checkpoint), \textbf{kill} process in cycle (OK for re-runnable jobs, bad for DBs).
+
+\textbf{\color{blue}Banker's Algorithm (Dijkstra 1965)}
+Each process declares \textbf{Max} need; currently has \textbf{Has}; \textbf{Free} = unallocated pool. \textbf{Safe state:} $\exists$ ordering s.t.\ each can be satisfied in turn (finished process repays resources). Algorithm: pretend to grant $\to$ check safety $\to$ grant only if safe. Unsafe $\neq$ deadlock, but can't rely on luck. Generalises to multiple resource types.
+
+\textbf{\color{blue}Prevention}
+Attack mutual exclusion: share resources. Attack hold \& wait: request all upfront. Attack no preemption: forcibly revoke. Attack circular wait: \textbf{global linear ordering} (always request lower-numbered first).
+
+\textbf{\color{blue}Communication Deadlock, Livelock \& Starvation}
+\textbf{Communication deadlock:} not resource-based; message lost $\to$ both block. Fix: \textbf{timeouts} + retransmission.
+\textbf{Livelock:} not blocked but no progress — processes retry in lockstep. Ex: both use non-blocking \texttt{enter\_region()}, both fail on 2nd lock, both release, repeat. Fix: random backoff.
+\textbf{Starvation:} policy issue — process perpetually passed over. Ex: SJF printer, large job never runs. Fix: FCFS / aging.
+\textbf{Summary:} deadlock = blocked, no progress. Livelock = not blocked, no useful progress. Starvation = system progresses, one process doesn't.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Scheduling
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Scheduling}
+
+\textbf{\color{blue}Scheduler \& Goals}
+Allocates CPU; invoked on every kernel entry, picks next process before user-mode return. Current process continues unless: (1) blocked (I/O), (2) trap, (3) quantum expired, (4) higher-priority ready.
+\textbf{Goals:} fairness, no starvation, enforce policy, max utilisation, min overhead.
+\textbf{Batch:} max throughput $= \text{\#jobs}/\text{time}$, min turnaround $t_\text{turn} = t_\text{finish} - t_\text{submit}$. \textbf{Interactive:} min response. \textbf{Real-time:} meet deadlines (soft $\to$ degraded; hard $\to$ catastrophic).
+\textbf{Non-preemptive:} runs until block/yield. \textbf{Preemptive:} fixed quantum + clock interrupt.
+\textbf{CPU-bound} (long bursts) vs \textbf{I/O-bound} (short bursts, mostly waiting).
+
+\textbf{\color{blue}Metrics}
+\textbf{Turnaround} $= t_\text{finish} - t_\text{arrival}$ (incl.\ waiting). \textbf{Waiting} $=$ turnaround $-$ exec time. \textbf{Response} $= t_\text{first CPU} - t_\text{arrival}$. \textbf{Throughput} $= \text{\#jobs}/\text{time}$.
+
+\textbf{\color{blue}FCFS \& Round-Robin}
+\textbf{FCFS:} non-preemptive FIFO. No starvation, trivial. \textbf{--} Head-of-line blocking. Ex: $[3600,1,1,1]$s avg turn $=3601.5$s; reordered $[1,1,1,3600] \Rightarrow 902.25$s.
+\textbf{RR:} preemptive FCFS, quantum $q$. Equal share. Good response with few jobs; poor turnaround when runtimes similar (all finish together).
+\textbf{Quantum tradeoff:} overhead $= t_\text{switch}/(q + t_\text{switch})$. Large $q \to$ FCFS; small $q \to$ high overhead. Ideal $q \approx$ avg CPU burst, $q \gg t_\text{switch}$. Typical: Linux 100ms, Win client 20ms, Win server 180ms.
+
+\textbf{\color{blue}SJF \& SRT}
+\textbf{SJF:} non-preemptive, shortest burst first. Optimal avg turnaround when all available simultaneously. Ex: $[8,4,4,4]$ FCFS $=14$s, SJF $=11$s.
+\textbf{SRT:} preemptive SJF; preempt if new arrival has shorter remaining. Skip preemption if process almost done or $t_\text{switch} >$ saving.
+Runtimes rarely known; estimate from history or user-declared (penalise overruns).
+
+\textbf{\color{blue}Priority \& Fair-Share}
+\textbf{Priority:} run highest-priority ready job. External/internal, static/dynamic.
+\textbf{Fair-share:} users get CPU fraction (SLA); scheduler accounts for ownership. Ex: User 1 (4 procs), User 2 (2), each 50\%
+
+\textbf{\color{blue}MLFQ}
+One RR queue per priority; run from highest non-empty. Top queue = shortest quantum (I/O-bound); exceed $\Rightarrow$ demoted, larger quantum (CPU-bound). Priorities recomputed via EWMA of CPU usage. \textbf{Aging} prevents starvation.
+\textbf{--} Inflexible, slow to adapt, cheatable (dummy I/O), no priority donation. \textbf{UNIX nice:} $-20$ (highest) to $+19$ (lowest), default 0.
+
+\textbf{\color{blue}Lottery Scheduling}
+Jobs hold tickets; random draw each decision. $p\%$ tickets $\approx p\%$ CPU long-run. \textbf{+} Meaningful shares, responsive, no starvation, ticket donation, proportional impact of join/leave. \textbf{--} Unpredictable response (unlucky streaks).
+
+\textbf{\color{blue}Thread Scheduling}
+\textbf{ULT:} kernel schedules processes; runtime schedules threads within winner $\Rightarrow$ only one process's threads run at once.
+\textbf{KLT:} kernel schedules threads directly $\Rightarrow$ cross-process interleaving possible.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS Memory Management
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS Memory Management}
+
+\textbf{\color{blue}Memory Hierarchy \& Basics}
+Registers (1 cycle, SRAM) $\to$ L1/L2 cache $\to$ DRAM $\to$ backing store (HDD/SSD). Higher = faster + smaller + costlier. Caches by HW; main mem \& disk by HW+OS.
+Every instruction needs memory $\Rightarrow$ process must be loaded. OS provides \textbf{allocation} and \textbf{protection}.
+\textbf{Logical addr:} CPU-generated (process view). \textbf{Physical:} on memory bus. Equal in compile/load-time binding; differ in \textbf{runtime binding} (needs HW translation).
+\textbf{MMU:} maps logical $\to$ physical. Simplest: \textbf{relocation register} added to every addr. Transparent to process.
+
+\textbf{\color{blue}Contiguous Allocation \& Fragmentation}
+One contiguous block per process. \textbf{Base} = phys start, \textbf{limit} = max logical. Phys $=$ logical $+$ base; logical $>$ limit $\Rightarrow$ trap.
+\textbf{Multiple partitions:} variable holes. \textbf{First-fit:} first sufficient (fast). \textbf{Best-fit:} smallest sufficient (tiny leftovers). \textbf{Worst-fit:} largest. First/best generally better.
+\textbf{Internal frag:} wasted within partition. \textbf{External:} total free sufficient but not contiguous. \textbf{Compaction:} costly (heavy I/O).
+\textbf{Swapping:} move waiting processes to disk, recall when needed. Transfer time $\propto$ process size.
+
+\textbf{\color{blue}Virtual Memory \& Paging}
+Only part of process needs RAM. \textbf{VM} separates logical from physical: logical can exceed physical, shared libs, efficient \texttt{fork()} via COW.
+\textbf{Frames} = fixed physical blocks. \textbf{Pages} = same-size logical blocks. $n$ pages $\to$ find $n$ free frames, build \textbf{page table} (page $\to$ frame). Noncontiguous $\Rightarrow$ no external frag.
+Logical addr $= [p \mid d]$, $p$ = page \# ($m{-}n$ bits), $d$ = offset ($n$ bits), page size $= 2^n$. Physical $= [f \mid d]$. \#pages $= 2^{m-n}$.
+Ex: 32-bit, 1\,KB pages ($n{=}10$) $\Rightarrow 2^{22} \approx 4$M pages.
+
+\textbf{\color{blue}Paging: Fragmentation \& Page Table Storage}
+No external frag. Internal: avg $\frac{1}{2}$ frame/process (last page). Small pages $\to$ less frag but more entries/TLB misses. Typical: 4\,KB; huge pages up to 256\,MB.
+Page table in RAM. \textbf{PTBR} points to start (updated on ctx switch), \textbf{PTLR} = \#entries (bounds check). Every access costs \textbf{2 mem refs} (table + data).
+
+\textbf{\color{blue}TLB}
+Associative cache (64--1024 entries) of recent page$\to$frame mappings. Hit $\to$ 1 mem access; miss $\to$ 2; page fault (not in RAM) $\to$ ms.
+\textbf{Flushing:} without ASIDs, flush on every ctx switch (stale = security hole). \textbf{ASID:} tags entries with PID; coexist, no flush. Exhausted $\to$ recycle.
+\textbf{EAT} $= (\epsilon + m)\alpha + (\epsilon + 2m)(1{-}\alpha)$, $\epsilon$ = TLB time, $m$ = mem time, $\alpha$ = hit ratio.
+Ex: $\alpha{=}0.80$, $\epsilon{=}10$ns, $m{=}100$ns: $130$ns. $\alpha{=}0.99$: $111$ns. No TLB: $200$ns.
+
+\textbf{\color{blue}Page Table Structures}
+\textbf{Flat:} 32-bit/4\,KB $\to 2^{20}\times4$B $= 4$\,MB/process. 64-bit/4\,KB $\to 2^{52}\times8$B $\approx 33$M\,GB — impossible.
+\textbf{Hierarchical:} page the page table; unused chunks never allocated. 2-level (32-bit, 4\,KB): $[p_1(10) \mid p_2(10) \mid d(12)]$. Inner = 1 page ($2^{10}$ entries). Outer = 4\,KB, always in RAM. Miss cost $(k{+}1)\,m$ for $k$ levels. 2-level EAT: $(\epsilon{+}m)\alpha + (\epsilon{+}3m)(1{-}\alpha)$.
+\textbf{Hashed:} hash page \# into fixed table; chaining for collisions. $O(1)$ avg. Good for sparse 64-bit.
+\textbf{Inverted:} one global table, one entry per \textbf{physical frame}. Entry = (PID, page\#, chain ptr). Size $\propto$ RAM. Lookup: hash(PID, page\#) $\to$ index $i$; if match, frame\# $= i$. Sharing harder (1 frame $\to$ 1 PID).
+
+\textbf{\color{blue}Paging Formulae}
+Page size $= 2^n$. \#pages $= 2^{m-n}$. \#frames $= \text{phys mem}/\text{frame size}$.
+Single-level entries $= 2^{m-n}$. Multi-level: entries/table $= \text{page size}/\text{entry size}$; \#tables at level $k = \text{pages covered}/\text{entries per table}$.
+PTE $=$ protection bits $+$ phys page \# bits (phys addr $-$ offset).
+TLB entry $=$ protection $+$ phys page \# $+$ virtual page \# bits.
+
+\textbf{\color{blue}Demand Paging \& Page Faults}
+Lazy: pages loaded only on access. Valid$=1$ $\to$ in RAM; $=0$ $\to$ \textbf{page fault}. Bits: protection (r/w/x), valid, dirty (writeback on eviction), referenced, lock (pin for DMA).
+\textbf{Handling:} (1) trap, (2) check validity, (3) find free frame, (4) swap in (suspend), (5) set valid$=$1, record frame, (6) restart.
+\textbf{EAT:} $(1{-}p)\,m + p\,(\text{overhead} + [\text{swap out if dirty}] + \text{swap in} + \text{restart})$.
+
+\textbf{\color{blue}VM Tricks}
+\textbf{COW:} \texttt{fork()} shares pages read-only; copy on write. \textbf{mmap:} file as virtual array, demand-paged, shareable. \textbf{I/O interlock:} pin DMA buffers in RAM.
+
+\textbf{\color{blue}Page Replacement Algorithms}
+No free frame $\to$ evict victim. Skip write if clean. Evaluate on reference string with fixed frames.
+\textbf{OPT:} evict page not used longest in future. Min faults; unimplementable (lower bound).
+\textbf{FIFO:} evict oldest. Suffers \textbf{Belady's anomaly} (more frames $\Rightarrow$ more faults). Not stack algorithm.
+\textbf{LRU:} evict least recently used. Stack algorithm, no Belady's. $\sim$25\% better than FIFO. Expensive: update on every reference.
+\textbf{Second Chance:} ref bit $r$; evict $r{=}0$, clear $r{=}1$ and skip. Approximates LRU cheaply.
+\textbf{Clock:} circular buffer + hand. Like second chance, $O(1)$ amortised. All $r{=}1$ $\to$ degenerates to FIFO.
+\textbf{LFU:} evict lowest count; new pages evicted early — fix with aging (shift right). \textbf{MFU:} evict highest count.
+
+\textbf{\color{blue}Thrashing \& Working Set}
+\textbf{Thrashing:} working sets $>$ RAM $\Rightarrow$ excessive paging, near-zero CPU util. Cycle: low util $\to$ OS adds processes $\to$ less RAM each $\to$ more faults.
+\textbf{Working set:} $W(t,w)$ = pages referenced in last $w$ time units. Allocate $\geq|W|$ frames/process. $\sum|W_i| >$ frames $\Rightarrow$ suspend a process.
+\textbf{WS-Clock:} clock + WS tracking. $r{=}1$: clear, record time, advance. $r{=}0$: age $= \text{now} - \text{last use}$; age $< w$ $\to$ skip; age $> w$ \& clean $\to$ evict; dirty $\to$ writeback.
+
+\textbf{\color{blue}Global vs Local Replacement}
+\textbf{Local:} evict own pages only; fixed alloc. Isolation but rigid.
+\textbf{Global:} any page evictable; frames float. More efficient but greedy processes can steal. Tuned via \textbf{PFF}: high $\to$ more frames; low $\to$ reclaim. Linux = global; Windows = local.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% OS File Systems
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{OS File Systems}
+
+\textbf{\color{blue}Files \& Types}
+\textbf{File:} named data, arbitrary size. Goals: sharing, concurrent access, organisation.
+\textbf{Types:} \textbf{Regular} (ASCII / binary executables). \textbf{Directory} (refs). \textbf{Special} (char = serial I/O, block = disks). \textbf{Links:} hard (entry $\to$ inode) vs soft (stores pathname).
+\textbf{FS functions:} name resolution (path $\to$ disk addr), space mgmt, locking, caching, backup, security.
+
+\textbf{\color{blue}Space Allocation}
+Fixed-size \textbf{blocks} (512--8192\,B). Large $\to$ internal frag, more buffer mem. Small $\to$ more metadata, seek-dominated I/O.
+\textbf{A.\ Contiguous:} consecutive. Fast seq/random ($\text{block}_i = \text{start}+i$). \textbf{--} External frag; can't grow easily; relocate if outgrown.
+\textbf{B.\ Linked:} block + next ptr. Dynamic growth, no ext.\ frag. \textbf{--} Random access $O(n)$; ptr space wasted; broken link $\Rightarrow$ chain lost.
+\textbf{C.\ FAT:} separate cached table holds next-block ptrs. Chain traversal in RAM. \textbf{--} Files still fragment; table large.
+\textbf{D.\ Index blocks:} per-file ptr list. Random access by lookup. Large files: chain/multi-level. Extra space overhead.
+
+\textbf{\color{blue}Unix Inodes}
+Stores type, perms, link count, UID/GID, timestamps, $d$ direct + single/double/triple indirect ptrs. Loaded into in-memory inode table on open (adds device \#, inode \#, open count).
+\textbf{Max size:} $k = \text{blk}/\text{ptr}$. Max $= (d + k + k^2 + k^3)\times\text{blk}$.
+Ex: 6 direct, 8\,B ptrs, 1024\,B blks $\Rightarrow k{=}128$. Single+double: $(6+128+128^2)\times1024 = 16.13$\,MB. +Triple: $\approx 2.02$\,GB.
+
+\begin{center}
+\includegraphics[width=\linewidth]{image.png}
+\end{center}
+
+
+\end{multicols*}
+\end{document}

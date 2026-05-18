@@ -1,0 +1,1083 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% TO ADD
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Maybe Sheffer stroke in Logic
+
+{\color{red}\section*{Equivalences :-)}}
+$A\to B \;\equiv\; \lnot A\lor B$ // $\lnot(A\land B) \;\equiv\; \lnot A\lor\lnot B$ \; (De Morgan) //
+$\lnot\forall X\,A \;\equiv\; \exists X\,\lnot A$ (``not everything'' $=$ ``something isn't'') //
+$\lnot\exists X\,A \;\equiv\; \forall X\,\lnot A$ (``nothing'' $=$ ``everything isn't'')
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% PL Syntax
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{PL -  Syntax}
+
+\textbf{\color{blue}Ingredients} \quad
+(i) Propositional atoms ($p,q,r,\dots$), \;
+(ii) Boolean connectives ($\lnot,\land,\lor,\to,\leftrightarrow,\top,\bot$), \;
+(iii) Punctuation (brackets).
+
+\textbf{\color{blue}Def 1 (propositional formula)} \quad
+(i) Any atom $p,q,r,\dots$ is a formula. \;
+(ii) $\top$ and $\bot$ are formulas. \;
+(iii) If $A$ is a formula, so is $(\lnot A)$. \;
+(iv) If $A,B$ are formulas, so are $(A\land B)$, $(A\lor B)$, $(A\to B)$, $(A\leftrightarrow B)$. \;
+(v) Nothing else is a formula. \textit{\footnotesize Brackets matter when being strict — otherwise what you write down are abbreviations. Too many brackets also not a formula, e.g., $(\lnot(p))$}
+
+\textbf{\color{blue}Binding strength (precedence)} \quad
+$\lnot$ (tightest) $>$ $\land,\lor$ (incomparable with each other) $>$ $\to,\leftrightarrow$ (loosest).\\
+$\land,\lor$ are associative ($a\land b\land c$ unambiguous); \; $\to,\leftrightarrow$ are non-associative (must bracket). \textit{\footnotesize Partial order: $\lnot$ binds tighter than $\land$, which binds tighter than both $\to$ and $\leftrightarrow$. Same for $\lor$. But $\land$ vs $\lor$ — neither binds tighter, so bracket explicitly.}
+
+\textbf{\color{blue}Formation tree (parse tree)} \quad
+Root = principal connective (last operation applied); leaves = atoms. Each node is a connective with its operand subtrees. \textit{\footnotesize E.g.\ $\lnot p\lor q\to(p\to q\land r)$: root is $\to$, left subtree is $\lor$, right subtree is $\to$.}
+
+\textbf{\color{blue}Subformulas} \quad
+All formulas encountered when building $A$ bottom-up via Def 1 $=$ all subtrees of the formation tree (no repeats). \textit{\footnotesize E.g.\ subformulas of $\lnot p\lor q\to(p\to q\land r)$: $p,\,q,\,r,\,\lnot p,\,q\land r,\,\lnot p\lor q,\,p\to q\land r,\,\lnot p\lor q\to(p\to q\land r)$. Note: $p\lor q$ and $p\to q$ are \textbf{not} subformulas.}
+
+\textbf{\color{blue}Def 2 (formulas jargon)} \quad
+\textit{Atomic}: $\top$, $\bot$, or atom $p$ (but $\top,\bot$ are not atoms). \;
+\textit{Negation}: $\lnot A$. \;
+\textit{Negated-atomic}: $\lnot p$, $\lnot\top$, $\lnot\bot$. \;
+\textit{Conjunction}: $A\land B$ ($A,B$ = conjuncts). \;
+\textit{Disjunction}: $A\lor B$ ($A,B$ = disjuncts). \;
+\textit{Implication}: $A\to B$ ($A$ = antecedent, $B$ = consequent). \;
+\textit{Biconditional}: $A\leftrightarrow B$.
+
+\textbf{\color{blue}Def 3 (literal \& clause)} \quad
+\textit{Literal}: atomic or negated-atomic formula (at most one $\lnot$, no $\lnot\lnot$). Remember, $\top$ and $\bot$ are atomic formulas (even though they are not atoms).\\
+\textit{Clause}: $L_1\lor\cdots\lor L_n$ ($n\ge1$, i.e., every liertal is also a clause!), each $L_i$ a literal — disjunction only, no $\land$. \textit{\footnotesize $(p\lor q)\lor r$ is \textbf{not} a clause (wrong brackets); but it is logically equivalent to $p\lor(q\lor r)$, which is. Not a literal/clause: $\lnot\lnot p$, $p\land q$, $(p\lor q)\lor r$.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% PL - Semantics
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{PL - Semantics}
+
+\textbf{\color{blue}Semantics — Evaluations}
+
+\textbf{\color{blue}Atomic evaluation} \quad
+$v:\mathcal{A}\to\{\mathbf{t},\mathbf{f}\}$ — assigns a truth value to each atom. Models a "situation".
+
+\textbf{\color{blue}Propositional evaluation} \quad
+$h_v:\textit{fmlas}_{\mathcal{A}}\to\{\mathbf{t},\mathbf{f}\}$ extends $v$ to all formulas recursively:\\
+$h_v(A\to B)=\mathbf{t}$ iff $h_v(A)=\mathbf{f}$ or $h_v(B)=\mathbf{t}$ \; \textit{\footnotesize(false only when $A$ true, $B$ false)}\\
+\textit{\footnotesize Connectives are truth-functional: the truth value of a compound formula depends only on the truth values of its immediate subformulas.}\\
+\textit{\footnotesize XOR (exclusive or): $(A\lor B)\land\lnot(A\land B)$. \; ``Unless'' $\approx$ ``or''. \; ``But'' $=$ ``and''.}
+
+\textbf{\color{blue}Truth tables} \quad
+$n$ atoms $\Rightarrow$ $2^n$ rows. Evaluate subformulas left-to-right (inside-out). \textit{\footnotesize Always correct but error-prone and exponentially large.}
+
+\textbf{\color{blue}Key equivalence} \quad $p\to q \;\equiv\; \lnot p\lor q$
+\textit{\footnotesize (verify: identical truth-table columns)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Validity, Satisfiability, Equivalence}
+
+\textbf{\color{blue}Def 4 (valid argument)} \quad
+$A_1,\dots,A_n\models B$ iff for every $v$: if $h_v(A_1)=\cdots=h_v(A_n)=\mathbf{t}$, then $h_v(B)=\mathbf{t}$. \textit{\footnotesize Read $\models$ as ``logically/semantically entails''.}
+
+\textbf{\color{blue}Def 5 (valid formula / tautology)} \quad
+$\models A$ iff $h_v(A)=\mathbf{t}$ for every $v$. \; E.g.\ $p\to p$, $\top$, $p\lor\lnot p$.
+
+\textbf{\color{blue}Def 6 (satisfiable)} \quad
+$A$ is satisfiable iff $\exists\,v$ s.t.\ $h_v(A)=\mathbf{t}$. \; Unsatisfiable $=$ contradiction (no $v$ works). E.g.\ $p\land\lnot p$.
+
+\textbf{\color{blue}Def 7 (logical equivalence)} \quad
+$A\equiv B$ iff $h_v(A)=h_v(B)$ for every $v$. \; Same truth table columns.
+
+\textbf{\color{blue}Named argument forms}\\
+\textbf{Modus ponens}: $A,\;A\to B\models B$\\
+\textbf{Modus tollens}: $A\to B,\;\lnot B\models\lnot A$ \textit{\footnotesize Invalid: $A\to B,\;B\models A$ (affirming the consequent). $A,B$ need not be literals — works for any formulas.}
+
+\textbf{\color{blue}Formalization tips} \quad
+``and''/``but'' $=\land$; \; ``or''/``unless'' $=\lor$; \; ``if\dots then'' $=\to$; \; ``not'' $=\lnot$; \; ``iff'' $=\leftrightarrow$. \textit{\footnotesize Perils: temporal ``and'' (``one day $p$ and $q$'' $\neq p\land q$); permission ``or'' (may mean $\land$); obligation ``or'' (``must pick $A$ or $B$'' $\neq$ free choice). PL only handles declarative sentences with fixed truth values. No orderds/imperatives!}
+
+\textbf{\color{blue}Functional completeness} \quad
+A set $\mathcal{C}$ of connectives is functionally complete if every truth function of any arity can be expressed using only $\mathcal{C}$. \; $\{\lnot,\land\}$, $\{\lnot,\lor\}$ are functionally complete. The Sheffer stroke (NAND, $\uparrow$) alone is functionally complete: $\lnot A = A\uparrow A$, \; $A\land B=(A\uparrow B)\uparrow(A\uparrow B)$. \textit{\footnotesize $2^{2^n}$ distinct $n$-ary Boolean connectives exist (e.g.\ $2^4=16$ binary ones). $\uparrow$ is not part of our PL language.}
+
+\textbf{\color{blue}Checking validity — methods}\\
+(i) Truth tables (always works, $2^n$ rows). \;
+(ii) Direct/semantic argument (often fastest by hand, try to see if fwds/bwds yields less permutations). \;
+(iii) Equivalence rewriting (reduce to $\top$). \;
+(iv) Proof systems (tableaux, natural deduction).
+
+\begin{center}
+\includegraphics[width=\linewidth]{image.png}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% SAT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{SAT}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}CNF, Resolution \& SAT Solving}
+
+\textbf{\color{blue}Conjunctive Normal Form (CNF)} \quad
+A formula is in CNF if it is a conjunction of clauses: $(l_1\lor\cdots\lor l_m)\land\cdots\land(l_1'\lor\cdots\lor l_k')$.\\
+Any PL formula is logically equivalent to one in CNF. A single clause or literal is also a CNF (but not a negated clause).\\
+\textbf{Trimming before SAT-solving:} remove $\bot$ from any clause; remove any clause containing $\top$; remove tautological clauses ($p$ and $\lnot p$ in same clause).
+
+\textbf{\color{blue}Set notation for CNF} \quad
+Clause $p\lor q\lor\lnot r$ written as $\{p,q,\lnot r\}$ (set $\Rightarrow$ no duplicates, order irrelevant).\\
+CNF = set of sets: $(p\lor q)\land(\lnot q\lor s)$ becomes $\{\{p,q\},\{\lnot q,s\}\}$.\\
+Empty set $\emptyset$: as a clause (empty disjunction) $=\bot$; \; as a CNF (empty conjunction) $=\top$.
+
+\textbf{\color{blue}Complementary literal} \quad
+$\bar{l}=\lnot p$ if $l=p$; \; $\bar{l}=p$ if $l=\lnot p$. \; \textit{\footnotesize(Flips the literal; not double negation — $\overline{\lnot p}=p$, not $\lnot\lnot p$.)}
+
+\textbf{\color{blue}DNF (Disjunctive Normal Form)} \quad
+Disjunction of conjunctions, e.g.\ $(p\land\lnot q)\lor(r\land\lnot p)$. SAT-checking is easy in DNF (just find one satisfiable conjunct), but converting to DNF can cause exponential blowup $\Rightarrow$ SAT-solvers use CNF.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Resolution}
+
+\textbf{\color{blue}Def 4 (propositional resolution)} \quad
+Given clauses $C_1\ni p$ and $C_2\ni\lnot p$: $\textit{resolvent}(C_1,C_2,p)=(C_1\setminus\{p\})\cup(C_2\setminus\{\lnot p\})$.\\
+\textit{\footnotesize Remove the complementary pair, union the rest. E.g.\ $\textit{resolvent}(\{p,q,\lnot r\},\{\lnot p,q,s\},p)=\{q,\lnot r,s\}$. $p$ must be in $C_1$, $\lnot p$ in $C_2$ and we cannot tak $\lnot p$ as positive and $\lnot \lnot p = p$ as negative!}\\
+If $C_1=\{p\}$ and $C_2=\{lnot p\}$: resolvent $=\emptyset$ (i.e.\ $\bot$). Two clauses may have multiple resolvents (on different atoms).
+
+\textbf{\color{blue}Thm 5 (soundness)} \quad
+If $C=\textit{resolvent}(C_1,C_2,p)$, then $\{C_1,C_2\}\models C$.\\
+\textit{\footnotesize Syntactic manipulation ($\vdash$) respects semantic truth ($\models$).}
+
+\textbf{\color{blue}Def 6 (resolution derivation)} \quad
+A derivation of clause $C$ from CNF $S$ is a finite tree $\mathcal{T}$ where:\\
+(i) root is labelled $C$ (the goal clause);\\
+(ii) every leaf is labelled by a clause from $S$ (starting clauses);\\
+(iii) every non-leaf with parents $C_1,C_2$ satisfies $C=\textit{resolvent}(C_1,C_2,a)$ for some atom $a$.\\
+Write $S\vdash_{\text{res(PL)}}C$. \; Leaves may reuse the same clause from $S$.
+
+\textbf{\color{blue}Thm 7 (refutation-soundness \& completeness)} \quad
+$S\vdash_{\text{res(PL)}}\emptyset$ iff $S\models\bot$ (i.e.\ $S$ is unsatisfiable).\\
+\textit{\footnotesize Deriving the empty clause $=$ proof of unsatisfiability. If you \textbf{cannot} derive $\emptyset$, then $S$ is satisfiable.}
+
+\textbf{\color{blue}Cor 8 (SAT and resolution)} \quad
+$S$ is satisfiable iff $S\nvdash_{\text{res(PL)}}\emptyset$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}SAT-Solving Algorithms}
+
+\textbf{\color{blue}Davis--Putnam (DP)} \quad
+Pick atom $p$, compute \textbf{all} resolvents on $p$ between clauses containing $p$ and $\lnot p$, discard all clauses mentioning $p$, keep untouched clauses. Produces $S'$ with $p$ eliminated.\\
+\textbf{Thm 9:} $S'$ is satisfiable iff $S$ is satisfiable. Repeat for each atom.\\
+\textit{\footnotesize Problem: $m$ clauses with $p$ and $n$ with $\lnot p$ $\Rightarrow$ up to $m\times n$ new clauses — quadratic space explosion.}
+
+\textbf{\color{blue}Davis--Logemann--Loveland (DLL/DPLL)} \quad
+Instead of computing all resolvents on $p$, \textbf{split}: try $p=\mathbf{t}$ (simplify CNF, recurse); if unsatisfiable, backtrack and try $p=\mathbf{f}$.\\
+$S$ is satisfiable iff at least one branch is satisfiable. Depth-first search (no clause explosion, trades space for time via backtracking).
+
+\textbf{\color{blue}Unit Propagation} \quad
+If $S$ contains a unit clause $\{l\}$ (single literal), then $l$ must be true. Two effects:\\
+(1) Remove all clauses containing $l$ (they are satisfied).\\
+(2) Remove $\bar{l}$ from all remaining clauses (it is false, cannot help satisfy them).\\
+$S$ is satisfiable iff the resulting set $\{C\setminus\{\bar{l}\}\mid C\in S,\,\lnot(l\in C)\}$ is.\\
+\textit{\footnotesize Better than full resolution on $l$: DP would resolve $\{l\}$ with every clause containing $\bar{l}$ \textbf{and} produce resolvents between other clause pairs — unit propagation skips those extra resolvents. Result may create new unit clauses $\Rightarrow$ repeat.}
+
+\textbf{\color{blue}Pure Literal Rule} \quad
+Literal $l$ is \textit{pure} in $S$ if $l$ occurs in some clause but $\bar{l}$ occurs in none.\\
+If $l$ is pure, delete all clauses containing $l$ (set $l=\mathbf{t}$; those clauses are satisfied, and no clause is harmed since $\bar{l}$ appears nowhere).\\
+$S$ is satisfiable iff $\{C\in S\mid l\notin C\}$ is.\\
+\textit{\footnotesize E.g.\ $\lnot p$ is pure in $\{\{q\},\{\lnot p,\lnot q\}\}$ — no clause contains $p$.}
+
+\textbf{\color{blue}Algorithm 1: DP($S$)} \quad \textit{\footnotesize(Davis--Putnam)}
+\begin{lstlisting}
+while true:
+  if {} in S: return UNSAT        % empty clause => contradiction
+  S = remove tautological clauses % {p,...,~p,...} always true
+  if unit clause {l} in S:        % UNIT PROPAGATION
+    S = {C\{~l} | C in S, l not in C}
+    continue                      % restart loop (new units may appear)
+  elif pure literal l exists:     % PURE RULE
+    S = {C | C in S, l not in C}
+    continue
+  elif exists p with p in C1,     % RESOLUTION on p
+       ~p in C2 for some C1,C2:
+    R = {resolvent(C1,C2,p) | C1,C2 in S}
+    S = {C | C in S, p not in C, ~p not in C} + R
+    continue
+  return SAT                      % no clauses left or no action possible
+\end{lstlisting}
+\textit{\footnotesize Priority: unit prop $\to$ pure rule $\to$ resolution. Resolution step can cause quadratic blowup ($m\times n$ resolvents).}
+
+\textbf{\color{blue}Algorithm 2: DLL($S$)} \quad \textit{\footnotesize(Davis--Logemann--Loveland / DPLL)}
+\begin{lstlisting}
+while true:
+  if {} in S: return UNSAT        % empty clause
+  S = remove tautological clauses
+  if unit clause {l} in S:        % UNIT PROPAGATION (same as DP)
+    S = {C\{~l} | C in S, l not in C}
+    continue
+  elif pure literal l exists:     % PURE RULE (same as DP)
+    S = {C | C in S, l not in C}
+    continue
+  elif exists p with p in C1,     % SPLIT (replaces DP's resolution)
+       ~p in C2 for some C1,C2:
+    if DLL({C\{~p} | C in S, p not in C}) == SAT:
+      return SAT                  % try p = true
+    else:
+      return DLL({C\{p} | C in S, ~p not in C})
+                                  % backtrack: try p = false
+  return SAT
+\end{lstlisting}
+\textit{\footnotesize Key difference from DP: line 11--15 \textbf{splits} instead of computing all resolvents. Try $p=\mathbf{t}$ first (remove clauses with $p$, remove $\lnot p$ from rest); if UNSAT, backtrack and try $p=\mathbf{f}$. Depth-first search $\Rightarrow$ no clause explosion, but may backtrack.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% FOL - Syntax
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{FOL - Syntax}
+
+\textbf{\color{blue}Def 1 (FOL signature)} \quad
+$\mathcal{L}=(\mathcal{C},\{\mathcal{P}_i\}_{i\in\mathbb{N}},\{\mathcal{F}_i\}_{i\in\mathbb{N}^+})$:\\
+$\mathcal{C}$: constants (names for objects, e.g.\ \textit{fariba}, \textit{oana}).\\
+$\mathcal{P}_i$: predicate symbols of arity $i$ (properties/relations $\to$ truth values). $\mathcal{P}_0$ = propositional atoms.\\
+$\mathcal{F}_i$: function symbols of arity $i$ (maps objects $\to$ objects).\\
+\textit{\footnotesize Arity = number of arguments. $\lnot$ has arity 1, $\land$ arity 2, $+$ arity 2. Choice between predicate and function depends on whether you need a truth value ($\mathcal{P}$) or an object ($\mathcal{F}$). E.g.\ $\textit{boss}\in\mathcal{F}_1$: ``the boss of $x$'' (returns a person); $\textit{boss}\in\mathcal{P}_1$: ``$x$ is a boss'' (returns t/f).}
+
+\textbf{\color{blue}Quantifiers} \quad
+$\forall$ (``for all''/``every''); \; $\exists$ (``there exists''/``some''). Each can express the other: $\forall X\,A\equiv\lnot\exists X\,\lnot A$, \; $\exists X\,A\equiv\lnot\forall X\,\lnot A$.\\
+Variables ($X,Y,Z,\dots$) range over objects and are needed to use quantifiers. \textit{\footnotesize ``Nothing'', ``no one'' expressible via $\lnot\exists$. ``Infinitely many'', ``more than'' cannot be expressed in FOL.}
+
+\textbf{\color{blue}Def 2 (term)} \quad
+(i) Any constant $c\in\mathcal{C}$. \;
+(ii) Any variable $X$. \;
+(iii) $f(t_1,\dots,t_n)$ for $f\in\mathcal{F}_n$ and $\mathcal{L}$-terms $t_i$.\\
+Terms refer to \textbf{objects}, not truth values — no predicates inside terms. \textbf{Ground term}: contains no variables. E.g.\ $\textit{boss}(\textit{oana})$ is ground; $\textit{boss}(Y)$ is not.
+
+\textbf{\color{blue}Def 3 (FOL formula)} \quad
+Atomic (i)--(iii): \; (i) $P(t_1,\dots,t_n)$ for $P\in\mathcal{P}_n$; \; (ii) $(t_1=t_2)$; \; (iii) $\top$ and $\bot$.\\
+Compound: (iv) $\lnot A$, $A\land B$, $A\lor B$, $A\to B$, $A\leftrightarrow B$ (same as PL).\\
+Quantified: (v) $\forall X\,A$ and $\exists X\,A$. \textit{\footnotesize $\forall/\exists$ bind as tightly as $\lnot$. Brackets on (v) can usually be dropped. Cannot add brackets for i-iii though! For iv and v, A and B are L-formulas!}
+
+\textbf{\color{blue}Quantifier scope \& reading} \quad
+$\forall X(\textit{lecturer}(X)\to\lnot\textit{human}(X))$: ``every lecturer isn't human'' — $\forall$ applies to the whole implication.\\
+$\forall X(\textit{helps}(\textit{madasar},X)\to\textit{helps}(X,\textit{ivan}))$: ``everything Madasar helps, helps Ivan'' — one $\forall$, both predicates share $X$.\\
+$\forall X\,\textit{helps}(\textit{madasar},X)\to\forall X\,\textit{helps}(X,\textit{ivan})$: ``if Madasar helps everything, then everything helps Ivan'' — two separate $\forall$s with different scopes.
+
+\textbf{\color{blue}Common syntactic errors (exam traps!)} \quad
+Never place predicates or connectives \textbf{inside} predicates or functions:\\
+$\textit{helps}(\textit{helps}(X,Y),Z)$ — predicate inside predicate. \;
+$\textit{human}(X\land Y)$ — connective inside predicate. \;
+$\textit{lecturer}(\textit{boss}(\textit{human}(X)))$ — predicate inside function.\\
+$\forall X(\textit{boss}(X)\to\textit{lecturer}(X))$ is \textbf{not a formula} if $\textit{boss}\in\mathcal{F}_1$: $\textit{boss}(X)$ is a term (object), not a formula — ``object $\to$ true'' is meaningless. \textit{\footnotesize Rule: predicates take \textbf{terms} as arguments, functions take \textbf{terms} as arguments, connectives/$\forall$/$\exists$ take \textbf{formulas}.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% FOL - Semantics
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{FOL - Semantics}
+
+\textbf{\color{blue}Def 1 ($\mathcal{L}$-structure)} \quad
+An $\mathcal{L}$-structure $M=(D,\varphi)$ consists of: a non-empty \textbf{domain} $D$ (objects); $\varphi(c)\in D$ for each constant $c\in\mathcal{C}$; $\varphi(p)\subseteq D^n$ for each $n$-place predicate $p\in\mathcal{P}_n$; $\varphi(f):D^n\to D$ for each $f\in\mathcal{F}_n$.\\
+\textit{\footnotesize Multiple structures: write $D_{M_1},D_{M_2}$ and $\varphi_{M_1},\varphi_{M_2}$ to distinguish domains/functions. Zero-place predicate: $\varphi(p)\in\{\{\emptyset\},\emptyset\}$ — $\{\emptyset\}$ acts as \textbf{t}, $\emptyset$ as \textbf{f}.}
+
+\textbf{\color{blue}Def 2 (free \& bound variables)} \quad
+An occurrence of variable $X$ in atomic subformula of $A$ is \textbf{bound} if it lies under a $\forall X$ or $\exists X$ in the formation tree of $A$; otherwise \textbf{free}. The \textbf{free variables of $A$} are those with at least one free occurrence.\\
+\textit{\footnotesize Same variable can be both free and bound in different subformulas of $A$.}
+
+\textbf{\color{blue}Def 3 (sentence)} \quad
+A \textbf{sentence} is a formula with no free variables. Sentences are true or false in a structure. Formulas with free variables are neither — we need an assignment to evaluate them.
+
+\textbf{\color{blue}Def 4 (assignment)} \quad
+A \textbf{variable assignment under $M$} is $\sigma:V\to D$ assigning an object in $D$ to every variable. Used to give semantics to formulas with free variables.
+
+\textbf{\color{blue}Def 5 (values of terms)} \quad
+Given $M=(D,\varphi)$ and $M$-assignment $\sigma$, define $\varphi_\sigma:\mathcal{L}\text{-terms}\to D$:\\
+Constants: $\varphi_\sigma(c)=\varphi(c)$. \quad Variables: $\varphi_\sigma(V)=\sigma(V)$.\\
+Function terms: $\varphi_\sigma(f(t_1,\dots,t_n))=\varphi(f)(\varphi_\sigma(t_1),\dots,\varphi_\sigma(t_n))$.\\
+\textit{\footnotesize Constants $\to$ object via $\varphi$; variables $\to$ object via $\sigma$; function terms: apply $\varphi(f)$ (a real function on $D$) to the evaluated arguments.}
+
+\textbf{\color{blue}Def 6 (quantifier-free evaluation)} \quad
+$M,\sigma\models A$ ("$A$ true in $M$ under $\sigma$"):
+(i) $M,\sigma\models p(t_1,\dots,t_n)$ iff $(\varphi_\sigma(t_1),\dots,\varphi_\sigma(t_n))\in\varphi(p)$.
+(ii) $M,\sigma\models t_1=t_2$ iff $\varphi_\sigma(t_1)=\varphi_\sigma(t_2)$.
+(iii) $M,\sigma\models\top$; $M,\sigma\not\models\bot$.
+(iv) Boolean connectives: same as PL (e.g.\ $M,\sigma\models A\land B$ iff $M,\sigma\models A$ and $M,\sigma\models B$).\\
+\textbf{Evaluation recipe:} (1) replace each variable with its $\sigma$-object; (2) replace each constant with its $\varphi$-object; (3) check if the relation/property holds in the structure; (4) apply boolean connectives as usual.\\
+\textit{\footnotesize Warning: $M\models$ is overloaded — here it means ``from $M$ it follows'', not the PL entailment meaning.}
+
+\textbf{\color{blue}Bound variables \& quantifier semantics} \quad
+For bound $X$: evaluation must not depend on $\sigma$ — determined by quantifier meaning.\\
+$M,\sigma\models\exists X\,A$ iff \textit{some} assignment $\sigma'$ (agreeing with $\sigma$ off $X$) makes $A$ true.\\
+$M,\sigma\models\forall X\,A$ iff \textit{all} such assignments make $A$ true.
+
+\textbf{\color{blue}Thm 8 \& Cor 9} \quad
+Truth $M,\sigma\models A$ depends only on $\sigma(X)$ for $X$ free in $A$ (bound meaning is handled by quantifiers). Corollary: for a \textbf{sentence} $S$, truth does not depend on $\sigma$ at all — write $M\models S$ or $M\not\models S$.
+
+\textbf{\color{blue}FOL Translation tips} \quad
+Variables must be eliminated in final translation; output should be idiomatic English.\\
+$\forall$-statements: use $\to$ as main connective (``every $A$ is $B$'' $= \forall X(A(X)\to B(X))$).\\
+$\exists$-statements: use $\land$ as main connective (``some $A$ is $B$'' $= \exists X(A(X)\land B(X))$).\\
+\textbf{Key trap}: $\exists X(A(X)\to B(X))\equiv \exists X(\lnot A(X)\lor B(X))\equiv \lnot\forall X\,A(X)\lor\exists X\,B(X)\equiv \forall X\,A(X)\to\exists X\,B(X)$ — true whenever \emph{anyone} fails to be $A$, so \textbf{never write $\exists X(A\to B)$ as a formalisation!}\\
+\textit{\footnotesize ``Every lecturer except Tony helps Fariba'': $\forall X(\mathit{lecturer}(X)\land\lnot(X{=}\mathit{tony})\to\mathit{helps}(X,\mathit{fariba}))$ — NB: does not say Tony doesn't help.}\\
+\textit{\footnotesize ``Every lecturer has $\ge2$ helpers'': $\forall X(\mathit{lecturer}(X)\to\exists Y\exists Z(\mathit{helps}(Y,X)\land\mathit{helps}(Z,X)\land\lnot(Y{=}Z)))$.}\\
+\textit{\footnotesize ``Fariba is the only human lecturer'': $\forall X(\mathit{human}(X)\land\mathit{lecturer}(X)\to X{=}\mathit{fariba})$ — does NOT assert Fariba is human/lecturer!}
+
+\textbf{\color{blue}Def 10--13 (FOL validity, satisfiability, equivalence)} \quad
+Parallel to PL but quantify over all $\mathcal{L}$-structures $M$ and assignments $\sigma$.\\
+\textbf{Valid argument} $A_1,\dots,A_n\models B$: for every $M,\sigma$, if $M,\sigma\models A_i$ for all $i$, then $M,\sigma\models B$.\\
+\textbf{Valid formula} $\models A$: $M,\sigma\models A$ for every $M$ and $\sigma$.\\
+\textbf{Satisfiable}: $M,\sigma\models A$ for \emph{some} $M,\sigma$.\\
+\textbf{Logically equivalent} $A\equiv B$: $M,\sigma\models A\iff M,\sigma\models B$ for every $M,\sigma$.\\
+\textit{\footnotesize Proof strategy for validity: fix arbitrary $M,\sigma$; assume all premises; derive conclusion by semantic reasoning (substitute $X{=}Y$ to rename bound variables, etc.).}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Foundation Maths
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Foundation Maths}
+
+\textbf{\color{blue}1. Numbers \& Algebra}
+
+$a+b=b+a$, $ab=ba$ (commutative). $(a+b)+c=a+(b+c)$ (associative). $a(b+c)=ab+ac$ (distributive).
+
+\textbf{\color{blue}Indices \& roots} \quad
+$a^n a^m=a^{n+m}$, \; $\frac{a^n}{a^m}=a^{n-m}$, \; $(a^n)^m=a^{nm}$, \; $a^0=1$, \; $a^{\frac{m}{n}}=\sqrt[n]{a^m}$
+
+\textbf{\color{blue}Binomial theorem} \quad
+$(a+b)^n=\sum_{r=0}^{n}\dfrac{n!}{r!(n-r)!}a^{n-r}b^{r}$
+
+\textbf{\color{blue}Quadratic formula} \quad
+$ax^2+bx+c=0 \Rightarrow x=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$
+
+\textbf{\color{blue}Completing the square} \quad
+$ax^2+bx+c=a\!\left(x+\dfrac{b}{2a}\right)^{\!2}+\dfrac{4ac-b^2}{4a}$\\
+\textit{\footnotesize Divide by $a$, move const. to RHS, add $\left(\frac{b}{2a}\right)^2$ to both sides, take $\sqrt{\phantom{x}}$.}
+
+\textbf{\color{blue}Rational Root Theorem} \quad
+For $p(x)=a_nx^n+\cdots+a_1x+a_0$ with $a_i\in\mathbb{Z}$, every rational root (in lowest terms) has the form $\pm\dfrac{\text{factors of }a_0}{\text{factors of }a_n}$.\\
+\textit{\footnotesize Method: list candidates, evaluate $p(r)$ for each; $p(r)=0\Rightarrow(x-r)$ is a factor. Then divide out and recurse on the quotient.}\\
+\textit{Example:} $p(x)=x^3+5x^2-2x-24$, candidates $\pm\{1,2,3,4,6,8,12,24\}$. $p(2)=0\Rightarrow(x-2)$ factor.
+
+\textbf{\color{blue}Synthetic Division} (divide by $x-r$) \quad
+Write coefficients in a row; bring down the first; multiply by $r$, add to next; repeat. Last entry is the remainder; others are quotient coefficients (degree one less).\\
+\textit{Example:} $\dfrac{x^3+5x^2-2x-24}{x-2}$, so $r=2$:
+\begin{lstlisting}
+ 2 |  1    5   -2   -24
+   |       2   14    24
+   |________________________
+      1    7   12  |  0
+\end{lstlisting}
+$\Rightarrow x^2+7x+12$, remainder $0$ (confirms $x=2$ is a root). Factor further: $(x-2)(x+3)(x+4)$.
+
+\textbf{\color{blue}Absolute value inequalities} \quad
+$|f(x)|\le c \iff -c\le f(x)\le c$, \; $|f(x)|< c \iff -c< f(x)< c$\\
+Interval $\to$ abs value: midpoint $m=\frac{a+b}{2}$, half-width $h=\frac{b-a}{2}$, then $(a,b)=\{x:|x-m|<h\}$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}2. Geometry \& Trigonometry}
+
+\textbf{\color{blue}Lines} \quad
+$m=\dfrac{y_2-y_1}{x_2-x_1}$, \; $y=mx+c$ (slope-intercept), \; $y-y_0=m(x-x_0)$ (point-slope), \; $m_\perp=-\tfrac{1}{m}$\\
+\textit{\footnotesize Point-slope is cleaner when you already know a point $(x_0,y_0)$ on the line — no need to solve for $c$ first.}
+
+\textbf{\color{blue}Distance \& midpoint} \quad
+$d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$, \; $M=\!\left(\dfrac{x_1+x_2}{2},\dfrac{y_1+y_2}{2}\right)$
+
+\textbf{\color{blue}Circles} \quad $(x-a)^2+(y-b)^2=r^2$
+
+\textbf{\color{blue}Line tangent to circle} \quad
+Sub $y=m(x-x_0)+y_0$ into circle eqn $\to$ quadratic in $x$. Tangent iff $b^2-4ac=0$ (repeated root). Solve for $m$.
+
+\textbf{\color{blue}Sine \& cosine rules} \quad
+$\dfrac{a}{\sin A}=\dfrac{b}{\sin B}=\dfrac{c}{\sin C}$, \quad $c^2=a^2+b^2-2ab\cos C$, \quad $\cos C=\dfrac{a^2+b^2-c^2}{2ab}$, \quad Area $=\tfrac{1}{2}ab\sin C$
+
+\textbf{\color{blue}Trig identities} \quad
+$\sin^2x+\cos^2x=1$, \; $1+\tan^2x=\sec^2x$\\
+$\sin(2x)=2\sin x\cos x$, \quad $\cos(2x)=\cos^2x-\sin^2x=2\cos^2x-1=1-2\sin^2x$\\
+$\sin(\pi-x)=\sin x$, \quad $\cos(\pi-x)=-\cos x$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}3. Functions}
+
+\textbf{\color{blue}Even \& odd} \quad $f(-x)=f(x)$ (even); \; $f(-x)=-f(x)$ (odd).
+
+\textbf{\color{blue}Inverse \& composite} \quad If $y=f(x)$ invertible: $x=f^{-1}(y)$. \quad $(f\circ g)(x)=f\!\big(g(x)\big)$
+
+\textbf{\color{blue}Periodicity} \quad $f(x+P)=f(x)$ with period $P$.
+
+\textbf{\color{blue}Exponential \& logarithm}\\
+$e^{x+y}=e^x e^y$, \; $e^{x_1}/e^{x_2}=e^{x_1-x_2}$, \; $y=e^x\iff x=\ln y$\\
+$\log_a(xy)=\log_a x+\log_a y$, \; $\log_a(x/y)=\log_a x-\log_a y$, \; $\log_a(x^n)=n\log_a x$, \; $\log_b x=\dfrac{\log_a x}{\log_a b}$
+
+\textbf{\color{blue}Linear interpolation (Lagrange)} \quad Given $f(x_0)=f_0,\,f(x_1)=f_1$:
+$f(x)=\dfrac{x-x_1}{x_0-x_1}f_0+\dfrac{x-x_0}{x_1-x_0}f_1$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}4. Vectors}
+
+\textbf{\color{blue}Basics} \quad $\bm{a}=(a_1,a_2,a_3)$, \; $\|\bm{a}\|=\sqrt{a_1^2+a_2^2+a_3^2}$, \; $\hat{\bm{a}}=\bm{a}/\|\bm{a}\|$
+
+\textbf{\color{blue}Dot product} \quad
+$\bm{a}\cdot\bm{b}=a_1b_1+a_2b_2+a_3b_3=\|\bm{a}\|\,\|\bm{b}\|\cos\theta$ \quad Orthogonal iff $\bm{a}\cdot\bm{b}=0$.
+
+\textbf{\color{blue}Cross product} \quad
+$\bm{a}\times\bm{b}=\begin{vmatrix}\bm{i}&\bm{j}&\bm{k}\\a_1&a_2&a_3\\b_1&b_2&b_3\end{vmatrix}$, \quad
+$\|\bm{a}\times\bm{b}\|=\|\bm{a}\|\,\|\bm{b}\|\sin\theta$ (parallelogram area), \quad $\bm{a}\times\bm{b}=-(\bm{b}\times\bm{a})$, parallel if $\|\bm{a}\times\bm{b}\|= 0$
+
+\textbf{\color{blue}Direction cosines} \quad
+$\ell=x/r$, \; $m=y/r$, \; $n=z/r$, \; $\ell^2+m^2+n^2=1$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}5. Matrices}
+
+Matrix $A=(a_{ij})$ of order $m\times n$. Identity $I_n$: $(I_n)_{ii}=1$.
+
+\textbf{\color{blue}Transpose} \quad $(A^T)_{ij}=a_{ji}$, \; $(A+B)^T=A^T+B^T$, \; $(A^T)^T=A$. Symmetric: $A^T=A$. Skew-sym: $A^T=-A$.
+
+\textbf{\color{blue}Trace} \quad $\operatorname{tr}(A)=\sum_{i=1}^n a_{ii}$
+
+\textbf{\color{blue}Sym/Skew decomposition} \quad
+$A=\underbrace{\tfrac{1}{2}(A+A^T)}_{\text{symmetric}}+\underbrace{\tfrac{1}{2}(A-A^T)}_{\text{skew-symmetric}}$
+
+\textbf{\color{blue}Significant figures \& scientific notation}
+
+Sig.\ figs: count from first non-zero digit; keep trailing zeros as placeholders.
+E.g.\ 26460 to 2 s.f.\ $=26000$.
+
+Sci.\ notation: $a\times10^n$, $1\le|a|<10$. To add: match exponents, add mantissas, renormalise, round to allowed digits.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}6. Statistics}
+
+\textbf{\color{blue}Sample descriptors} ($X_1,\dots,X_n$) \quad
+$\bar{X}=\dfrac{1}{n}\sum X_i$, \quad $S^2=\dfrac{1}{n}\sum(X_i-\bar{X})^2$, \quad $S_{n-1}^2=\dfrac{1}{n-1}\sum(X_i-\bar{X})^2$ (unbiased, small $n$)
+
+\textbf{\color{blue}Median, quartiles, IQR} \quad Order data $X_{(1)}\le\cdots\le X_{(n)}$. $Q_2$: median; $Q_1$/$Q_3$: medians of lower/upper halves. Range $=X_{(n)}-X_{(1)}$. $\mathrm{IQR}=Q_3-Q_1$.
+
+\textbf{\color{blue}Outlier rule (boxplot)} \quad
+Lower $=Q_1-1.5\,\mathrm{IQR}$, \quad Upper $=Q_3+1.5\,\mathrm{IQR}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}7. Complex Numbers}
+
+$z=x+jy$, \; $x=\mathrm{Re}(z)$, \; $y=\mathrm{Im}(z)$, \; $j^2=-1$
+
+\textbf{\color{blue}Modulus \& argument} \quad
+$|z|=\sqrt{x^2+y^2}$, \quad $\arg(z)=\operatorname{atan2}(y,x)$\\
+\textit{\footnotesize Quadrant matters! If $x<0$: $\arg=\pi-\tan^{-1}(|y/x|)$ (upper), $=-\pi+\tan^{-1}(|y/x|)$ (lower).}
+
+\textbf{\color{blue}Forms} \quad
+Polar: $z=r(\cos\theta+j\sin\theta)$. \; Exponential: $z=re^{j\theta}$. \; ($r=|z|$, $\theta=\arg z$)
+
+\textbf{\color{blue}Arithmetic} \quad
+$z_1z_2=r_1r_2e^{j(\theta_1+\theta_2)}$, \; $z_1/z_2=(r_1/r_2)e^{j(\theta_1-\theta_2)}$, \; $\bar{z}=x-jy$, \; $z\bar{z}=|z|^2$
+
+\textbf{\color{blue}Conjugate} \quad $\overline{z_1+z_2}=\bar{z}_1+\bar{z}_2$, \; $\overline{z_1z_2}=\bar{z}_1\bar{z}_2$. \; To divide: $\dfrac{z_1}{z_2}=\dfrac{z_1\bar{z}_2}{|z_2|^2}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Vectors \& Matrices
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Vectors \& Matrices}
+
+\textbf{\color{blue}Vector Projections}
+
+Scalar proj of $\bm{a}$ onto $\bm{b}$: $\|\bm{a}\|\cos\theta = \dfrac{\bm{a}\cdot\bm{b}}{\|\bm{b}\|}$
+
+Vector proj: $\text{proj}_{\bm{b}}^{\bm{a}} = \bm{a}_{\parallel\bm{b}} = \dfrac{\bm{a}\cdot\bm{b}}{\|\bm{b}\|^2}\bm{b}$
+
+Orthogonal proj: $\bm{a}_{\perp\bm{b}} = \bm{a} - \bm{a}_{\parallel\bm{b}}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Vector Norms} \quad $l_p$-norm: $\|\bm{x}\|_p=\!\left(\sum_{i=1}^n|x_i|^p\right)^{\!1/p}$
+
+$l_1$ (Manhattan): $\|\bm{x}\|_1=\sum|x_i|$ \quad
+$l_2$ (Euclidean): $\|\bm{x}\|_2=\sqrt{\bm{x}^T\bm{x}}$ \quad
+$l_\infty$ (Max): $\|\bm{x}\|_\infty=\max_i|x_i|$
+
+Properties: $\|\bm{x}\|>0$ iff $\bm{x}\neq\bm{0}$; \; $\|k\bm{x}\|=|k|\|\bm{x}\|$; \; $\|\bm{x}+\bm{y}\|\le\|\bm{x}\|+\|\bm{y}\|$ (triangle ineq.)
+
+$l_0$: counts non-zero elements of $\bm{x}$ (not a true norm by $l_p$ definition).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Distances between vectors $\bm{x},\bm{y}$}
+
+Euclidean: $d_2=\|\bm{x}-\bm{y}\|_2=\sqrt{\sum(x_i-y_i)^2}$ \quad
+Manhattan: $d_1=\sum|x_i-y_i|$
+
+Cosine: $d_c=1-\dfrac{\bm{x}\cdot\bm{y}}{\|\bm{x}\|_2\|\bm{y}\|_2}$ \quad (0=identical, 2=opposite)
+
+Hamming: $d_H=$ number of 1s in $\bm{x}$ XOR $\bm{y}$ (binary vectors only)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Linear Independence}
+
+$\bm{a}_1,\dots,\bm{a}_n$ linearly independent iff $\alpha_1\bm{a}_1+\cdots+\alpha_n\bm{a}_n=\bm{0}$ $\Rightarrow$ all $\alpha_i=0$. Otherwise dependent.
+
+\textbf{\color{blue}Matrix--vector multiplication} \quad $\bm{y}=A\bm{x}$: row $i$ of $A$ dotted with $\bm{x}$.
+
+Composite transforms: apply $A$ first then $B$ $\Rightarrow$ matrix is $BA$, i.e.\ $BA\bm{x}=B\bm{y}=\bm{z}$. \textit{\footnotesize (Order is key: rightmost applied first.)}
+
+\textbf{\color{blue}Rotation matrix} (anticlockwise by $\theta$): $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Matrix multiplication properties}
+
+$AB\neq BA$ (not commutative); \; $A(BC)=(AB)C$ (associative); \; $A(B+C)=AB+AC$
+
+$I_mA=AI_n=A$; \quad $(AB)^T=B^TA^T$; \quad $(ABC)^T=C^TB^TA^T$ \textit{\footnotesize(order is key!)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Determinants (cofactor expansion along row $i$)}
+
+Use row/col with most zeroes as "anker"!
+
+$|A|=\sum_{j=1}^{n}(-1)^{i+j}a_{ij}M_{ij}=\sum_{j=1}^{n}a_{ij}A_{ij}$
+
+where minor $M_{ij}$: det of $A$ with row $i$, col $j$ deleted; cofactor $A_{ij}=(-1)^{i+j}M_{ij}$.
+
+\textit{\footnotesize Signs: $\left|{\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}}\right|$ \quad Method: find minor $\to$ apply sign $\to$ multiply $=$ cofactor.}
+
+\textbf{\color{blue}Det properties TODO REWORK}
+
+a) Equal rows/cols: $|A|=0$ \;
+b) Scale row by $\lambda$: $|B|=\lambda|A|$ \;
+c) Swap rows: $|B|=-|A|$ \;
+d) Addition: if row $i$ of $A'$ $=$ row $i$ of $A+B$, then $|A'|=|A|+|B'|$ \;
+e) Add $\lambda\times$row $j$ to row $i$: $|B|=|A|$ (unchanged) \;
+f) $|A^T|=|A|$ \;
+g) $|AB|=|A||B|$
+
+Non-singular: $|A|\neq 0$ ($A^{-1}$ exists); \; Singular: $|A|=0$. \quad $|A^{-1}|=\tfrac{1}{|A|}$
+
+\textbf{\color{blue}Adjoint matrix} \quad
+$\mathrm{adj}A = (\text{cofactor matrix})^T$, \quad $A(\mathrm{adj}A)=(\mathrm{adj}A)A=|A|I$, \quad $\mathrm{adj}(AB)=(\mathrm{adj}B)(\mathrm{adj}A)$
+
+\textbf{\color{blue}Inverse matrix} \quad
+$BA=AB=I \Rightarrow B=A^{-1}$. \quad Non-singular ($|A|\neq0$): $A^{-1}=\dfrac{\mathrm{adj}A}{|A|}$. \quad Singular ($|A|=0$): no inverse.
+
+$(AB)^{-1}=B^{-1}A^{-1}$, \quad $(ABC)^{-1}=C^{-1}B^{-1}A^{-1}$ \textit{\footnotesize(order is key!)} \quad $AB=I \iff BA=I$
+
+\textbf{\color{blue}$2\times2$ inverse} \quad
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix} \Rightarrow A^{-1}=\dfrac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$ \textit{\footnotesize(swap diagonal, negate off-diagonal, divide by det)}
+
+\textbf{\color{blue}Gauss-Jordan method} (large matrices): Form $[A\,|\,I]$, row-reduce until $[I\,|\,A^{-1}]$.
+
+\textit{\footnotesize Exam strategy: find det first — if $\neq 0$, use adjoint method for small matrices; Gauss-Jordan for large. Can add/subtract, multiply/divide, swap rows.}
+
+\textbf{\color{blue}Linear equations $A\bm{x}=\bm{b}$}
+
+(a) $\bm{b}\neq\bm{0},\,|A|\neq0$: multiply both sides by $A^{-1}$: $A^{-1}A\bm{x}=A^{-1}\bm{b} \Rightarrow \bm{x}=A^{-1}\bm{b}$ (unique solution)
+
+(b) $\bm{b}=\bm{0},\,|A|\neq0$: $A^{-1}A\bm{x}=A^{-1}\bm{0} \Rightarrow \bm{x}=\bm{0}$ (trivial solution)
+
+(c) $\bm{b}\neq\bm{0},\,|A|=0$: $A^{-1}$ does not exist $\Rightarrow$ no/infinitely many
+
+(d) $\bm{b}=\bm{0},\,|A|=0$: $A^{-1}$ does not exist $\Rightarrow$ infinitely many solutions
+
+\textit{\footnotesize If $|A|=0$ (singular): use matrix rank to determine case (c) vs (d). Easy for $2\times2$, harder for larger.}
+
+\textbf{\color{blue}Rank \& Echelon Form}
+
+\textbf{Echelon form}: zero rows at bottom; each leading entry (pivot) is to the right of the one above; all entries below a pivot are zero.
+
+$\mathrm{rank}(A)=\rho(A)=$ number of non-zero rows in echelon form.
+
+$|A|\neq0 \Rightarrow$ full rank $\Rightarrow$ all rows/cols linearly independent.
+
+$|A|=0 \Rightarrow$ some zero diagonal entries and zero rows in echelon form.
+
+\textit{\footnotesize Method: Gaussian elimination (same row ops as det) $\to$ echelon form $\to$ count non-zero rows.}
+
+\textbf{\color{blue}Augmented matrix \& solutions} \quad $(A:\bm{b})=A$ with $\bm{b}$ appended as extra column.
+
+$\mathrm{rank}(A)\neq\mathrm{rank}(A:\bm{b})$: \textbf{no solution}
+
+$\mathrm{rank}(A)=\mathrm{rank}(A:\bm{b})$: \textbf{solution exists}; \; \# free parameters $= n - \mathrm{rank}(A)$ \textit{\footnotesize($n=$ \# cols of $A$)}
+
+\textit{\footnotesize If free params $=0$: unique solution. If $>0$: infinitely many solutions.}
+
+\textbf{\color{blue}Eigenvalue problem} \quad $A\bm{x}=\lambda\bm{x}$, \; $\bm{x}\neq\bm{0}$
+
+Rearranged: $(A-\lambda I)\bm{x}=\bm{0}$ \; — homogeneous, non-trivial solution exists iff $|A-\lambda I|=0$.
+
+\textbf{Characteristic equation}: $c(\lambda)=|\lambda I - A|=0$ \; (degree $n$ polynomial $\Rightarrow$ exactly $n$ eigenvalues, possibly repeated or complex)
+
+\textit{\footnotesize Method: (1) form $|\lambda I-A|=0$, (2) solve for $\lambda_i$, (3) for each $\lambda_i$ solve $(A-\lambda_i I)\bm{x}=\bm{0}$ for eigenvector $\bm{e}_i$.}
+
+Eigenvector only determined up to scalar multiple $\beta_i\bm{e}_i$; normalise: $\hat{\bm{e}}_i=\bm{e}_i/\|\bm{e}_i\|$.
+
+$n$ distinct eigenvalues $\Rightarrow$ $n$ linearly independent eigenvectors \textit{\footnotesize(verify: $\det[\bm{e}_1\,\cdots\,\bm{e}_n]\neq0$)}
+
+$\lambda=0 \Rightarrow |A|=0$ (singular). \quad $\mathrm{tr}(A)=\sum\lambda_i$, \quad $|A|=\prod\lambda_i$
+
+\textbf{\color{blue}Diagonalisation} \quad $A$ diagonalisable if $\exists$ invertible $P$: $P^{-1}AP=D$ (diagonal) $\iff A=PDP^{-1}$
+
+$P=[\hat{\bm{e}}_1,\dots,\hat{\bm{e}}_n]$ (normalised eigenvectors as columns); $D=\mathrm{diag}(\lambda_1,\dots,\lambda_n)$ in same order.
+
+$A^k=PD^kP^{-1}$ \textit{\footnotesize(much cheaper than direct multiplication; $D^k=\mathrm{diag}(\lambda_1^k,\dots,\lambda_n^k)$)}
+
+$n$ distinct eigenvalues $\Rightarrow$ $A$ diagonalisable. \quad $A^0=I$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Eigenvalue properties} ($A$ is $n\times n$ with eigenvalues $\lambda_i$)
+
+$\sum\lambda_i=\mathrm{tr}(A)$; \quad $\prod\lambda_i=|A|$; \quad
+$A^{-1}$: eigenvalues $1/\lambda_i$; \quad
+$A^T$: eigenvalues $\lambda_i$; \quad
+$kA$: eigenvalues $k\lambda_i$; \quad
+$A\pm kI$: eigenvalues $\lambda_i\pm k$; \quad
+$A^k$: eigenvalues $\lambda_i^k$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Matrix norms} (for $n\times n$ matrix $A$)
+
+$\|A\|_\infty=\max_{i}\sum_{j}|a_{ij}|$ (max sum of abs row elements); \quad
+$\|A\|_1=\max_{j}\sum_{i}|a_{ij}|$ (max sum of abs col elements)
+
+$\|A\|_2=\sigma_{\max}=\sqrt{\lambda_{\max}(A^TA)}$ (spectral norm); \quad
+$\|A\|_F=\sqrt{\sum_i\sum_j a_{ij}^2}$ (Frobenius)
+
+\textit{\footnotesize Symmetric $A$: singular values $=|\lambda_i|$. \quad Largest singular value of $A^{-1}=1/\sigma_{\min}$ of $A$.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Condition number} \quad $\kappa_i(A)=cond(A,i)=\|A^{-1}\|_i\|A\|_i \ge 1$
+
+Small $\kappa$: well-conditioned. \quad Large $\kappa$: ill-conditioned (small change in coefficients $\Rightarrow$ large change in solution). \quad $|A|$ small (nearly singular) $\Rightarrow$ likely ill-conditioned.
+
+\textit{\footnotesize $\kappa_2(A)=\sigma_{\max}/\sigma_{\min}$. For symmetric $A$: $\kappa_2=|\lambda_{\max}|/|\lambda_{\min}|$.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Calculus
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Calculus}
+
+\textbf{\color{blue}Sequences \& Series}
+
+\textbf{\color{blue}Notation} \quad
+Finite: $\{f_k\}_{k=0}^{n}$, \; Infinite: $\{f_k\}_{k=0}^{\infty}$
+
+\textbf{\color{blue}Arithmetic sequence} \quad
+$\{a+kd\}_{k=0}^{n-1}$, \; $a$=first term, $d$=common difference, $n$=\# terms.\\
+\textit{\footnotesize Always compute $a$ by plugging the starting index into the closed form — don't read off constants. Note that for $x_1$, we plug $k = 0$}\\
+Series: $S_n=\sum_{k=0}^{n-1}(a+kd)=\dfrac{n}{2}[2a+(n-1)d]=\dfrac{n}{2}[\text{first}+\text{last}]$
+\textbf{\color{blue}Geometric sequence} \quad
+$\{ar^k\}_{k=0}^{n-1}$, \; $a$=first term, $r$=common ratio.\\
+\textit{\footnotesize $a$ is always the actual first term of the series — if the sum starts at $k=1$ instead of $k=0$, then $a$ already absorbs the $r^1$, so the formula still applies. To find $r$: compute $u_{k+1}/u_k$, or for $\sum 1/c^k$ read off $r=1/c$ directly.}\\
+Series: $S_n=\sum_{k=0}^{n-1}ar^k=\dfrac{a(1-r^n)}{1-r}$ \; ($r\neq1$); \; if $r=1$: $S_n=an$.\\
+\textit{\footnotesize Derivation trick: multiply $S_n$ by $r$, subtract $\Rightarrow$ $S_n-rS_n=a-ar^n$.} \\
+\textbf{\color{blue}Infinite geometric series} \quad
+$\sum_{k=0}^{\infty}ar^k=\dfrac{a}{1-r}$ \; if $|r|<1$ (converges); \; diverges if $|r|\ge1$.\\
+\textit{\footnotesize Example: $\sum_{k=1}^{\infty}\frac{1}{2^k}$ has $a=\frac{1}{2}$ (first term at $k=1$), $r=\frac{1}{2}$, sum $=\frac{1/2}{1-1/2}=1$. Compare $\sum_{k=0}^{\infty}\frac{1}{2^k}$: $a=1$, sum $=2$.}
+
+\textbf{\color{blue}Limit of a sequence} \quad
+$a_n\to a$ as $n\to\infty$ if $\forall\,\epsilon>0$, $\exists\,N$ s.t.\ $|a_n-a|<\epsilon$ for all $n>N$.
+
+\textbf{\color{blue}Convergent sequence properties} \quad
+If $\{a_n\}\to a$ and $\{b_n\}\to b$:\\
+(a) Bounded: $\exists\,M>0$ s.t.\ $|a_n|<M\;\forall\,n$. \;
+(b) $\{a_n\pm b_n\}\to a\pm b$, \; $\{a_nb_n\}\to ab$, \; $\{a_n/b_n\}\to a/b$ ($b_n,b\neq0$).\\
+\textit{\footnotesize Polynomial rational limit: divide top \& bottom by highest power of $n$, e.g.\ $\frac{2n^2+3n+1}{5n^2+6n+2}\to\frac{2}{5}$.}
+
+\textbf{\color{blue}Cauchy test for convergence} \quad
+$\{a_n\}$ converges if $\forall\,\epsilon>0$, $\exists\,N$ s.t.\ $|a_n-a_m|<\epsilon$ for all $n,m>N$.\\
+\textit{\footnotesize No need to know the limit $a$ itself — useful in computational/iterative contexts.}
+
+\textbf{\color{blue}Convergence Tests}
+
+\textbf{\color{blue}Necessary condition} \quad
+If $u_n\not\to 0$ as $n\to\infty$, then $\sum u_k$ diverges. \;
+\textit{\footnotesize Converse false: $u_n\to0$ does NOT guarantee convergence (e.g.\ harmonic series).}
+
+\textbf{\color{blue}(a) Comparison test} (positive series) \quad
+If $\sum c_k$ converges and $0\le u_k\le c_k\;\forall\,k$, then $\sum u_k$ converges.\\
+Conversely, if $\sum c_k$ diverges and $u_k\ge c_k\ge 0\;\forall\,k$, then $\sum u_k$ diverges.
+
+\textbf{\color{blue}(b) d'Alembert's ratio test} \quad
+Let $l=\lim_{k\to\infty}\left|\dfrac{u_{k+1}}{u_k}\right|$\,: \;
+$l<1$: absolutely convergent; \; $l>1$: divergent; \; $l=1$: \textbf{inconclusive}.\\
+\textit{\footnotesize Always use $|\cdot|$ — the test compares magnitudes (growth rates are non-negative). A signed ratio like $-5/4$ looks $<1$ but the series diverges because $|u_k|\to\infty$.}
+
+\textbf{\color{blue}Harmonic series} \quad
+$\sum_{n=1}^{\infty}\frac{1}{n}$ diverges (ratio test gives $l=1$, inconclusive; use comparison: group terms in powers of 2, each group $\ge\frac{1}{2}$, so $H\ge 1+\frac{1}{2}+\frac{1}{2}+\cdots\to\infty$).
+
+\textbf{\color{blue}Absolute \& conditional convergence} \quad
+$\sum u_k$ is \textbf{absolutely convergent} if $\sum|u_k|$ converges (stronger: abs.\ conv.\ $\Rightarrow$ conv.).\\
+\textbf{Conditionally convergent}: $\sum u_k$ converges but $\sum|u_k|$ diverges (e.g.\ $\sum\frac{(-1)^{k+1}}{k}$).\\
+\textit{\footnotesize Every series is exactly one of: divergent, conditionally convergent, or absolutely convergent. Note: d'Alembert only distinguishes abs.\ convergent from divergent — it cannot detect conditional convergence ($l=1$ there).}
+
+\textbf{\color{blue}Power Series}
+
+\textbf{\color{blue}Definition} \quad
+$S=\sum_{n=0}^{\infty}a_nx^n$ (coefficients $a_n$ independent of $x$). \;
+General form: $\sum c_n(x-a)^n$.\\
+Can add, multiply, divide within common domain of convergence.
+
+\textbf{\color{blue}Radius of convergence} \quad
+For $\sum a_k x^k$: apply ratio test to coefficients: $r=\lim_{k\to\infty}\left|\dfrac{a_k}{a_{k+1}}\right|$.\\
+Abs.\ convergent for $|x|<r$; \; divergent for $|x|>r$; \; inconclusive at $x=\pm r$ (test separately).\\
+\textit{\footnotesize $a_k$ = coefficient only, strip off the $x$-factor. For $\sum\frac{1}{2k+1}x^{2k+1}$: $a_k=\frac{1}{2k+1}$ (the exponent $2k+1$ is irrelevant for $r$). Then $\frac{a_k}{a_{k+1}}=\frac{2k+3}{2k+1}\to 1$, so $r=1$.}\\
+\textit{\footnotesize Alternative (safer for weird exponents): apply d'Alembert directly to $u_k=a_kx^{e(k)}$ and solve $\lim|u_{k+1}/u_k|<1$ for $|x|$.}
+
+\textbf{\color{blue}Finding the general term of a series} \quad
+Write 3–5 terms, then identify each moving part separately: exponent, denominator, numerator, sign. Common pieces (with $k=0,1,2,\dots$):\\
+odd $2k+1$; \; even $2k$ or $2k+2$; \; alternating $(-1)^k$ (first $+$) or $(-1)^{k+1}$ (first $-$); \; factorial $k!$; \; powers of 2: $2^k$.\\
+\textit{\footnotesize Only-odd or only-even exponents $\Rightarrow$ use $2k+1$ or $2k$, never plain $k$. Sanity check by plugging $k=0,1,2$ back in.}
+
+\textbf{\color{blue}Special power series}
+
+(a) Geometric: $\dfrac{1}{1+x}=\sum_{k=0}^{\infty}(-x)^k=1-x+x^2-x^3+\cdots$ \quad ($|x|<1$)
+
+(b) Binomial: $(1+x)^r=\sum_{k=0}^{\infty}\binom{r}{k}x^k$, \;
+$\binom{r}{n}=\dfrac{r(r-1)\cdots(r-n+1)}{n!}$ \quad ($|x|<1$, any real $r$)
+
+(c) Exponential: $e^x=\sum_{k=0}^{\infty}\dfrac{x^k}{k!}=1+x+\dfrac{x^2}{2}+\dfrac{x^3}{6}+\cdots$ \quad (all $x\in\mathbb{R}$)
+
+(d) Logarithmic: $\ln(1+x)=\sum_{k=1}^{\infty}\dfrac{(-1)^{k+1}}{k}x^k=x-\dfrac{x^2}{2}+\dfrac{x^3}{3}-\cdots$ \quad ($-1<x\le1$)
+
+\textbf{\color{blue}Differentiation}
+
+\textbf{\color{blue}Definition} \quad
+$f'(x)=\dfrac{\mathrm{d}y}{\mathrm{d}x}=\lim_{\Delta x\to 0}\dfrac{f(x+\Delta x)-f(x)}{\Delta x}$ \;
+(rate of change / slope of tangent)
+
+\textbf{\color{blue}Rules}\\
+1. Linearity: $\dfrac{\mathrm{d}}{\mathrm{d}x}[af(x)+bg(x)]=af'(x)+bg'(x)$\\
+2. Product: $\dfrac{\mathrm{d}}{\mathrm{d}x}[uv]=u\dfrac{\mathrm{d}v}{\mathrm{d}x}+v\dfrac{\mathrm{d}u}{\mathrm{d}x}$\\
+3. Chain: $\dfrac{\mathrm{d}}{\mathrm{d}x}[f(g(x))]=f'(g(x))\cdot g'(x)$, \; i.e.\ $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{\mathrm{d}y}{\mathrm{d}z}\dfrac{\mathrm{d}z}{\mathrm{d}x}$\\
+4. Inverse: if $y=f^{-1}(x)$, i.e.\ $x=f(y)$, then $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{1}{f'(y)}$\\
+5.Quotient: $\dfrac{\mathrm{d}}{\mathrm{d}x}\!\left[\dfrac{f(x)}{g(x)}\right]=\dfrac{g(x)f'(x)-f(x)g'(x)}{[g(x)]^2}$
+
+\textbf{\color{blue}Standard derivatives} \quad
+$\dfrac{\mathrm{d}}{\mathrm{d}x}(e^x)=e^x$, \quad
+$\dfrac{\mathrm{d}}{\mathrm{d}x}(\ln x)=\dfrac{1}{x}$ \; ($x>0$), \quad
+$\dfrac{\mathrm{d}}{\mathrm{d}x}(\sin x)=\cos x$, \quad
+$\dfrac{\mathrm{d}}{\mathrm{d}x}(\cos x)=-\sin x$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{\color{blue}Optimisation}
+
+\textbf{\color{blue}Stationary (critical) points} \quad
+$x_s$ is stationary iff $f'(x_s)=0$ (horizontal tangent). \;
+\textit{\footnotesize For global extrema, also check endpoints and non-differentiable points (e.g.\ $x^{2/3}$ at $x=0$).}
+
+\textbf{\color{blue}Classifying stationary points}
+
+\textit{Approach 1 — First derivative sign test:} check how $f'(x)$ changes around $x_s$.\\
+\textit{Approach 2 — Second derivative test:} evaluate $f''(x_s)$.
+
+\begin{tabular}{@{}l|l|l|l@{}}
+\textbf{Nature} & $f'$ sign change & $f''(x_s)$ & Shape \\
+\hline
+Local max & $+\to-$ & $<0$ & concave \\
+Local min & $-\to+$ & $>0$ & convex \\
+Stat.\ inflection & no change & $=0$ & inconclusive$^*$ \\
+\end{tabular}
+
+\textit{\footnotesize $^*$If $f''(x_s)=0$: test is inconclusive — revert to sign analysis. E.g.\ $f(x)=x^4$ has $f'(0)=f''(0)=0$ but is a local min.}
+
+\textbf{\color{blue}Convexity} \quad
+Convex: chord lies above graph, $f''(x)\ge0$. \;
+Concave: chord lies below, $f''(x)\le0$.\\
+At local max: concave. \; At local min: convex.
+
+\textbf{\color{blue}Points of inflection (general)} \quad
+Point where convexity changes $\Rightarrow$ $f''(x)=0$ \textbf{and} $f''$ changes sign through it.\\
+\textit{\footnotesize Not required that $f'(x)=0$ — inflection can occur at non-stationary points.}
+
+\textbf{\color{blue}Summary decision flow} \quad
+(1) Solve $f'(x)=0$ for stationary points. \;
+(2) Compute $f''(x_s)$: if $\neq0$, classify via table. \;
+(3) If $f''(x_s)=0$, check sign of $f'$ on either side. \;
+(4) For global extrema, compare with endpoints \& non-differentiable points.
+
+\textbf{\color{blue}14. Integration}
+
+\textbf{\color{blue}Definite vs indefinite} \quad
+Definite: $\int_a^b f(x)\,\mathrm{d}x$ — a \textbf{number} (area under curve).\\
+Indefinite: $\int f(x)\,\mathrm{d}x=F(x)+c$ — a \textbf{function} (antiderivative, $F'=f$).\\
+Link (FTC): $\int_a^b f(x)\,\mathrm{d}x=[F(x)]_a^b=F(b)-F(a)$
+
+\textbf{\color{blue}Standard integrals} \quad ($+c$ omitted)
+
+\begin{tabular}{@{}l|l@{}}
+$f(x)$ & $\int f(x)\,\mathrm{d}x$ \\
+\hline
+$x^n$ \; ($n\neq-1$) & $\dfrac{x^{n+1}}{n+1}$ \\
+$1/x$ \; ($x\neq0$) & $\ln|x|$ \\
+$\sin x$ & $-\cos x$ \\
+$\cos x$ & $\sin x$ \\
+$e^x$ & $e^x$ \\
+$\sec^2 x$ & $\tan x$ \\
+$1/\sqrt{1-x^2}$ & $\arcsin x$ \\
+$1/(1+x^2)$ & $\arctan x$ \\
+\end{tabular}
+
+\textbf{\color{blue}Rules of integration}\\
+1. Linearity: $\int[af(x)+bg(x)]\,\mathrm{d}x=a\!\int f\,\mathrm{d}x+b\!\int g\,\mathrm{d}x$\\
+2. Linear scaling: $\int f(ax+b)\,\mathrm{d}x=\dfrac{1}{a}F(ax+b)+c$ \;\; ($F'=f$, $a\neq0$)\\
+3. Inverse function: $\int f^{-1}(x)\,\mathrm{d}x=xy-\int f(y)\,\mathrm{d}y$ \;\; (with $y=f^{-1}(x)$)\\
+4. Integration by parts: $\int u\,\mathrm{d}v=uv-\int v\,\mathrm{d}u$, \; i.e.\ $\int f g'\,\mathrm{d}x=fg-\int f'g\,\mathrm{d}x$\\
+5. Reverse chain (composite): $\int f'(g(x))g'(x)\,\mathrm{d}x=f(g(x))+c$
+
+\textbf{\color{blue}Integration by substitution} \quad
+Set $t=g(x)$, so $\dfrac{\mathrm{d}t}{\mathrm{d}x}=g'(x)$, then $\int f'(g(x))g'(x)\,\mathrm{d}x=\int f'(t)\,\mathrm{d}t=f(t)+c$.\\
+\textit{\footnotesize Example: $\int 2x\sqrt{x^2+3}\,\mathrm{d}x$ — let $t=x^2+3$, $\mathrm{d}t=2x\,\mathrm{d}x$, so integral $=\int\sqrt{t}\,\mathrm{d}t=\tfrac{2}{3}t^{3/2}+c=\tfrac{2}{3}(x^2+3)^{3/2}+c$.}
+
+\textbf{\color{blue}Common integration tricks} \quad
+\textit{By parts:} integrand is a product, one factor easy to differentiate (e.g.\ $\ln x$, $x^n$), the other easy to integrate (e.g.\ $e^x$, $\sin x$). LIATE order for choosing $u$.\\
+\textit{Substitution:} spot $g(x)$ inside a composite where $g'(x)$ also appears (up to a constant).\\
+\textit{Inverse rule:} integrating $\ln$, $\arcsin$, $\arctan$ — swap to the easier inverse.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Multivariate \& Optimisation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Multivariate \& Optimisation}
+
+\textbf{\color{blue}Partial derivatives} \quad
+$f_x=\partial f/\partial x$ (treat $y$ as constant), similarly $f_y$. Second partials: $f_{xx},f_{yy},f_{xy},f_{yx}$.\\
+\textbf{Clairaut's theorem}: if $f_{xy},f_{yx}$ continuous near $(a,b)$, then $f_{xy}(a,b)=f_{yx}(a,b)$.
+
+\textbf{\color{blue}Gradient vector} \quad
+$\nabla f=\left[\dfrac{\partial f}{\partial x_1},\dots,\dfrac{\partial f}{\partial x_n}\right]^T$ \; (direction of steepest ascent). Critical point: $\nabla f=\bm{0}$.
+
+\textbf{\color{blue}Stationary points (multivariate)} \quad
+Solve the system $\nabla f=\bm{0}$ (i.e.\ $f_{x_1}=0,\dots,f_{x_n}=0$) simultaneously to find critical points. \textit{\footnotesize Substitute one equation into another; watch for extraneous complex roots.}
+
+\textbf{\color{blue}Hessian matrix} \quad
+$H=\begin{pmatrix}f_{xx}&f_{xy}\\f_{yx}&f_{yy}\end{pmatrix}$, \; $D=\det H=f_{xx}f_{yy}-(f_{xy})^2$
+
+\textbf{\color{blue}Second derivative test} (at critical $(a,b)$):\\
+\begin{tabular}{@{}l|l@{}}
+$D>0,\,f_{xx}>0$ & local \textbf{min} (convex) \\
+$D>0,\,f_{xx}<0$ & local \textbf{max} (concave) \\
+$D<0$ & \textbf{saddle} point \\
+$D=0$ & inconclusive (use Taylor / other) \\
+\end{tabular}
+
+\textbf{\color{blue}Taylor polynomial} \quad
+Approximate $f$ near a point using its derivatives. The order $n$ Taylor polynomial agrees with $f$ in value, slope, curvature, $\dots$ up to the $n$-th derivative at the expansion point.\\
+\textbf{1D around $x=a$:}
+$T_n(x)=\sum_{k=0}^{n}\dfrac{f^{(k)}(a)}{k!}(x-a)^k = f(a)+f'(a)(x-a)+\tfrac{1}{2}f''(a)(x-a)^2+\cdots$
+\textit{\footnotesize Special case $a=0$ (Maclaurin): recovers the special power series — $e^x$, $\ln(1+x)$, etc.}\\
+\textbf{2D around $(a,b)$:}\\
+\textit{Linear (1st-degree):} $L(x,y)=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)$\\
+\textit{Quadratic (2nd-degree):}
+$Q(x,y)=L(x,y)+\tfrac{1}{2}f_{xx}(a,b)(x-a)^2 +f_{xy}(a,b)(x-a)(y-b) +\tfrac{1}{2}f_{yy}(a,b)(y-b)^2$
+\textit{\footnotesize At a critical point ($\nabla f=\bm{0}$): $L$ collapses to the constant $f(a,b)$. The quadratic terms (Hessian) carry all the local shape info — this is why the second-derivative test classifies critical points.}\\
+\textbf{Recipe:} (1) compute $f$ and all needed partials at $(a,b)$; (2) plug into the formula. Approximation gets worse as $(x,y)$ moves away from $(a,b)$.
+
+\textbf{\color{blue}Eigenvalue version} (generalises to $n$ vars) \quad
+Compute eigenvalues of $H$ at critical point:\\
+all $\lambda_i>0$: min; \; all $\lambda_i<0$: max; \; mixed signs: saddle; \; any $\lambda_i=0$ ($\det H=0$): inconclusive.\\
+\textit{\footnotesize For $2\times2$: $D=\det H=\lambda_1\lambda_2$, $\operatorname{tr}H=\lambda_1+\lambda_2$. Same conclusions as $D$-test.}
+
+\textbf{\color{blue}Quadratic form} \quad
+$Q(\bm{x})=\bm{x}^TA\bm{x}=\sum_{i,j}a_{ij}x_ix_j$, \; $A$ symmetric $n\times n$.\\
+\textit{\footnotesize Symmetrise: for cross term $bx_ix_j$ ($i\neq j$), put $b/2$ in both $a_{ij}$ and $a_{ji}$. Diagonal $a_{ii}$ = coeff of $x_i^2$.}\\
+\textit{Example:} $Q=x_1^2-x_1x_2+5x_2^2 \Rightarrow A=\begin{pmatrix}1&-1/2\\-1/2&5\end{pmatrix}$.
+
+\textbf{\color{blue}Definiteness} (via eigenvalues of symmetric $A$):\\
+all $\lambda_i>0$: \textbf{positive definite} ($Q>0\;\forall\bm{x}\neq\bm{0}$); \; all $\lambda_i<0$: negative definite; \; mixed: indefinite; \; $\lambda_i\ge0$: positive semidefinite.
+
+\textbf{\color{blue}Link to $A\bm{x}=\bm{b}$} \quad
+For $f(\bm{x})=\tfrac{1}{2}\bm{x}^TA\bm{x}-\bm{x}^T\bm{b}$ ($A$ symmetric): $\nabla f=A\bm{x}-\bm{b}$.\\
+$\nabla f=\bm{0}\iff A\bm{x}=\bm{b}$, so solving the linear system $\equiv$ finding critical point of $f$. If $A$ positive definite, it's a unique minimum (basis of gradient descent / conjugate gradient).
+
+\textbf{\color{blue}Steepest descent} (iterative minimisation of $f(\bm{x})$) \quad
+Move opposite to gradient: $\bm{x}^{(k+1)}=\bm{x}^{(k)}-\alpha_k\bm{g}^{(k)}$, where $\bm{g}^{(k)}=\nabla f(\bm{x}^{(k)})$. Stop when $\bm{g}^{(k)}\approx\bm{0}$.\\
+\textbf{\color{blue}Optimal step size (quadratics only)} \quad
+For $f(\bm{x})=\tfrac{1}{2}\bm{x}^TQ\bm{x}-\bm{x}^T\bm{b}$ with $Q$ symmetric positive definite:
+
+$\nabla f(\bm{x})=Q\bm{x}-\bm{b}, \quad H=Q, \quad
+\alpha_k=\dfrac{(\bm{g}^{(k)})^T\bm{g}^{(k)}}{(\bm{g}^{(k)})^T H\bm{g}^{(k)}}$
+\textit{\footnotesize Intuition: big gradient $\Rightarrow$ step far (numerator); high curvature $\Rightarrow$ don't overshoot (denominator). Derivation: sub $\bm{x}^{(k)}-\alpha\bm{g}$ into $f$, differentiate w.r.t.\ $\alpha$, set $=0$.}\\
+\textbf{Recipe:} (1) compute $\bm{g}^{(k)}$ and plug starting point, e.g. (0,0); if zero, stop. (2) compute $\alpha_k$ via formula ($H$ constant for quadratics). (3) update $\bm{x}^{(k+1)}$. (4) repeat.\\
+\textit{\footnotesize Non-quadratic $f$: formula invalid — do line search for $\alpha_k$ instead.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Probability
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Probability}
+
+\textbf{\color{blue}Sample space \& events} \quad
+$S$=set of all outcomes; event $A\subseteq S$.\\
+\textbf{Union} $A\cup B$ ($A$ or $B$); \; \textbf{intersection} $A\cap B$ ($A$ and $B$); \; \textbf{complement} $\bar{A}=S-A$ (not $A$). \; Disjoint: $A\cap B=\emptyset$.
+
+\textbf{\color{blue}Axioms} \quad
+(1) $P(S)=1$; \; (2) $P(A)\ge 0$; \; (3) Disjoint $A,B$: $P(A\cup B)=P(A)+P(B)$.
+
+\textbf{\color{blue}Derived rules}\\
+Complement: $P(\bar{A})=1-P(A)$ \; (since $P(A\cup\bar{A})=P(S)=1$)\\
+Impossible: $P(\emptyset)=0$\\
+Monotone: $A\subseteq B\Rightarrow P(A)\le P(B)$\\
+General addition: $P(A\cup B)=P(A)+P(B)-P(A\cap B)$ \textit{\footnotesize(subtract overlap counted twice, but plus tripple overlap if three events, just draw)}
+
+\textbf{\color{blue}Conditional probability} \quad
+$P(B\mid A)=\dfrac{P(A\cap B)}{P(A)}$, \; $P(A)>0$ \; — probability of $B$ given $A$ has occurred.\\
+Rearranged (\textbf{multiplication rule}): $P(A\cap B)=P(A)\,P(B\mid A)=P(B)\,P(A\mid B)$.\\
+\textit{\footnotesize Double-conditional: $P(B\mid A\cap C)=\dfrac{P(A\cap B\cap C)}{P(A\cap C)}=\dfrac{P(A\cap B\mid C)}{P(A\mid C)}$ (divide top \& bottom by $P(C)$).}
+
+\textbf{\color{blue}Independence} \quad
+$A,B$ independent iff $P(B\mid A)=P(B)$ \; ($A$ gives no info about $B$). Symmetric: also $P(A\mid B)=P(A)$.\\
+\textbf{Equivalent:} $P(A\cap B)=P(A)\,P(B)$ (= 0 if exclusive).\\
+\textbf{Product rule (general):} for $n$ independent events, $P(A_1\cap\cdots\cap A_n)=P(A_1)\cdots P(A_n)$.\\
+\textit{\footnotesize Don't confuse with addition rule (axiom 3) — that's for \textbf{disjoint} events. Disjoint $\neq$ independent (in fact, disjoint events with nonzero probabilities are \textit{never} independent).}
+
+\textbf{\color{blue}Law of total probability} \quad
+If $\{B_1,\dots,B_n\}$ partition $S$ (disjoint, exhaustive):
+$P(A)=\sum_{i=1}^n P(A\mid B_i)\,P(B_i)$
+\textit{\footnotesize Weighted average: each $P(A\mid B_i)$ weighted by $P(B_i)$. Useful when $P(A)$ is hard but $P(A\mid B_i)$ is easy for each "case" $B_i$.}
+
+\textbf{\color{blue}Bayes' rule} \quad
+$P(B\mid A)=\dfrac{P(A\mid B)\,P(B)}{P(A)}$ \; — flips conditional direction (effect $\to$ cause).\\
+\textit{\footnotesize Derivation: equate $P(A\cap B)=P(A\mid B)P(B)=P(B\mid A)P(A)$, solve for $P(B\mid A)$.}\\
+With total probability in denominator: $P(B_i\mid A)=\dfrac{P(A\mid B_i)\,P(B_i)}{\sum_j P(A\mid B_j)\,P(B_j)}$ \; (full Bayes form for partition).
+
+\textbf{\color{blue}Random variables} \quad
+A r.v.\ $X$ assigns a numerical value to each outcome. Two types:\\
+\textbf{Discrete (d.r.v.):} takes isolated values; described by \textbf{probability mass function} $P_X(x)=P(X=x)$.\\
+\textbf{Continuous (c.r.v.):} takes a continuum of values; described by \textbf{probability density function} $f_X(x)$. Note $f_X(x)\neq P(X=x)$ — for c.r.v.\ $P(X=x)=0$. Probability comes from area: $P(a<X\le b)=\int_a^b f_X(x)\,dx$.
+
+\textbf{\color{blue}Cumulative distribution function (CDF)} \quad
+$F_X(x)=P(X\le x)$ \; — works for both d.r.v.\ and c.r.v.\\
+Discrete: $F_X(x)=\sum_{x_i\le x} P_X(x_i)$ (step function). \quad
+Continuous: $F_X(x)=\int_{-\infty}^{x} f_X(z)\,dz$, and $f_X(x)=\dfrac{d}{dx}F_X(x)$.\\
+\textbf{Properties:} (a) $F_X(-\infty)=0$, $F_X(+\infty)=1$; (b) non-decreasing; (c) $P(a<X\le b)=F_X(b)-F_X(a)$; (d) $\int_{-\infty}^{+\infty}f_X(x)\,dx=1$ (total area = 1).
+
+\textbf{\color{blue}Measures of location}\\
+\textbf{Mean} (expected value, "centre of gravity"):\\
+$\mu_X=E(X)=\begin{cases}\sum_k v_k P(X=v_k) & \text{discrete}\\\int_{-\infty}^{+\infty} x f_X(x)\,dx & \text{continuous}\end{cases}$\\
+\textbf{Median} $m_X$: solve $F_X(m_X)=\tfrac{1}{2}$ (point that splits area in half).\\
+\textbf{Mode}: value(s) where $P_X$ or $f_X$ is maximised (most likely value).\\
+\textit{\footnotesize All three coincide for symmetric distributions; for right-skewed: mode $<$ median $<$ mean.}
+
+\textbf{\color{blue}Measures of dispersion}\\
+\textbf{Variance:} $\sigma_X^2=\text{Var}(X)=E[(X-\mu_X)^2]=\begin{cases}\sum_k(v_k-\mu_X)^2 P(X=v_k)\\\int(x-\mu_X)^2 f_X(x)\,dx\end{cases}$\\
+\textbf{Standard deviation:} $\sigma_X=\sqrt{\text{Var}(X)}$ \; (same units as $X$).\\
+\textbf{Computational form:} $\text{Var}(X)=E(X^2)-\mu_X^2$ \; \textit{\footnotesize(usually easier than the definition).}\\
+\textbf{Quartiles \& IQR:} $F_X(q_1)=\tfrac{1}{4}$, $F_X(q_3)=\tfrac{3}{4}$; \; IQR $=q_3-q_1$. Percentiles: 100 equal intervals.
+
+\textbf{\color{blue}Expected value of a function} \quad
+$E[h(X)]=\begin{cases}\sum_k h(v_k)P(X=v_k)\\\int h(x)f_X(x)\,dx\end{cases}$\\
+\textit{\footnotesize Mean = $E(X)$ (take $h(x)=x$); variance = $E[(X-\mu_X)^2]$ (take $h(x)=(x-\mu_X)^2$).}
+
+\textbf{\color{blue}Linearity \& scaling rules} (apply to discrete \& continuous; constant $c$, r.v.s $X,Y$):\\
+\begin{tabular}{@{}l|l|l@{}}
+& \textbf{Mean} & \textbf{Variance} \\\hline
+$X+c$ & $\mu_X+c$ & $\text{Var}(X)$ \; \textit{\footnotesize(shift, no spread change)} \\
+$cX$ & $c\mu_X$ & $c^2\text{Var}(X)$ \; \textit{\footnotesize(stretch by $c$)} \\
+$X+Y$ & $\mu_X+\mu_Y$ \; \textit{\footnotesize(always)} & $\text{Var}(X)+\text{Var}(Y)$ \; \textit{\footnotesize(only if independent)} \\
+\end{tabular}\\
+\textit{\footnotesize General: $\text{Var}(X+Y)=\text{Var}(X)+\text{Var}(Y)+2\,\text{Cov}(X,Y)$. Independent $\Rightarrow\text{Cov}=0$. SD: $\sigma_{X+c}=\sigma_X$, $\sigma_{cX}=|c|\sigma_X$.}
+
+\textbf{\color{blue}Bernoulli trial} \quad
+$X\in\{0,1\}$, $P(X=1)=p$, $P(X=0)=1-p$. \; $E(X)=p$, \; $\text{Var}(X)=p(1-p)$.
+
+\textbf{\color{blue}Binomial distribution} \quad
+$Y=\sum_{i=1}^n X_i$ ($n$ independent Bernoulli trials, same $p$).\\
+$P(Y=k)=\binom{n}{k}p^k(1-p)^{n-k}$, \; $k=0,1,\dots,n$\\
+$E(Y)=np$, \; $\text{Var}(Y)=np(1-p)$\\
+\textit{\footnotesize Complement trick: $P(Y\ge k)=1-\sum_{i=0}^{k-1}P(Y=i)$.}
+
+\textbf{\color{blue}Poisson distribution} \quad
+Approximation to binomial when $n\ge25$, $p\le0.1$. Set $\lambda=np$.\\
+$P(X=k)=\dfrac{\lambda^k e^{-\lambda}}{k!}$, \; $k=0,1,2,\dots$\\
+$E(X)=\lambda$, \; $\text{Var}(X)=\lambda$\\
+\textit{\footnotesize Useful: $e^{-\lambda}$ factors out, so $P(X\le m)=e^{-\lambda}\!\left(1+\lambda+\frac{\lambda^2}{2!}+\cdots+\frac{\lambda^m}{m!}\right)$.}
+
+\textbf{\color{blue}Normal distribution} \quad
+$X\sim N(\mu_X,\sigma_X^2)$, \; pdf: $f_X(x)=\dfrac{1}{\sigma_X\sqrt{2\pi}}\exp\!\left[-\dfrac{1}{2}\!\left(\dfrac{x-\mu_X}{\sigma_X}\right)^{\!2}\right]$
+
+\textbf{\color{blue}Standard normal} \quad
+$Z=\dfrac{X-\mu_X}{\sigma_X}\sim N(0,1)$. \; CDF: $\phi(z)=P(Z\le z)$.\\
+$\phi(-z)=1-\phi(z)$ (symmetry). \; Tables give $\phi(z)$ for $z\ge0$.\\
+$P(X\le a)=\phi\!\left(\dfrac{a-\mu_X}{\sigma_X}\right)$, \quad $P(X>a)=1-\phi\!\left(\dfrac{a-\mu_X}{\sigma_X}\right)$
+
+\textbf{\color{blue}Empirical rule (68-95-99.7)} \quad
+$\pm1\sigma$: 68\%, \; $\pm2\sigma$: 95\%, \; $\pm3\sigma$: 99.7\%. Each half: 34\%, 13.5\%, 2.5\%.
+
+\textbf{\color{blue}Normal approximation to binomial} \quad
+Use when $n\ge25$ and $0.1\le p\le0.9$. \; $Y\sim\text{Bin}(n,p)\approx N(np,\,np(1-p))$.\\
+$P(X\le a)\approx\phi\!\left(\dfrac{a-np}{\sqrt{np(1-p)}}\right)$
+
+\textbf{\color{blue}Continuity correction} (discrete $\to$ continuous)\\
+$P(X\le k)\approx\phi\!\left(\dfrac{k+0.5-np}{\sqrt{np(1-p)}}\right)$, \quad
+$P(X\ge k)\approx 1-\phi\!\left(\dfrac{k-0.5-np}{\sqrt{np(1-p)}}\right)$\\
+$P(X=k)\approx\phi\!\left(\dfrac{k+0.5-np}{\sqrt{np(1-p)}}\right)-\phi\!\left(\dfrac{k-0.5-np}{\sqrt{np(1-p)}}\right)$\\
+\textit{\footnotesize Rule: $\le k$ use $k+0.5$; $\ge k$ use $k-0.5$; $< k$ use $k-0.5$; $> k$ use $k+0.5$.}
+
+\textbf{\color{blue}Central Limit Theorem} \quad
+$X_1,\dots,X_n$ i.i.d.\ with mean $\mu$, variance $\sigma^2$: $\bar{X}=\frac{1}{n}\sum X_i\xrightarrow{d} N\!\left(\mu,\,\sigma^2/n\right)$ as $n\to\infty$.\\
+Standardised: $Z_n=\dfrac{\bar{X}-\mu}{\sigma/\sqrt{n}}\sim N(0,1)$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Signals \& Systems
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\rule{\linewidth}{2pt}
+\section*{Signals \& Systems}
+
+\textbf{\color{blue}Unit Impulse $\delta[n]$ (Kronecker Delta)} \\
+$\delta[n] = \begin{cases} 1, & n=0 \\ 0, & n \neq 0 \end{cases}$ \\
+\textbf{Multiplication:} $x[n]\,\delta[n-m] = x[m]\,\delta[n-m]$ (extracts sample at $m$). \\
+\textbf{Sampling (sifting):} $x[n] = \sum_{m=-\infty}^{\infty} x[m]\,\delta[n-m]$ — any signal is a weighted sum of shifted impulses.
+
+\textbf{\color{blue}Unit Step $u[n]$ \& Relationships} \\
+$u[n] = \begin{cases} 1, & n \geq 0 \\ 0, & n < 0 \end{cases}$ \quad
+$u[n] = \sum_{m=0}^{\infty} \delta[n-m]$ \quad (accumulation of impulses). \\
+$\delta[n] = u[n] - u[n-1]$ \quad (first difference recovers the impulse).
+
+\textbf{\color{blue}Discrete Convolution} \\
+$y[n] = x[n] * h[n] = \sum_{m=-\infty}^{\infty} x[m]\,h[n-m]$. \\
+For \textbf{causal} signals (starting at $n=0$): $y[n] = \sum_{m=0}^{n} x[m]\,h[n-m]$. \\
+If $x$ has length $p$ and $h$ has length $q$, output $y$ has length $p+q-1$. \\
+\textbf{Finite sequences:} $y[n] = \sum_{m=0}^{q-1} h[m]\,g[n-m]$, $n = 0,1,\ldots,p+q-2$, where $g[k]=0$ for $k<0$ or $k \geq p$.
+
+\textbf{\color{blue}Graphical / Table Method} \\
+(1) Zero-pad $x[m]$ to length $p+q-1$. (2) Flip $h$ to get $h[-m]$. (3) For each $n$: shift $h$ right by $n$, multiply element-wise with $x[m]$, sum products $\to y[n]$. \\
+\textbf{Ex:} $x = \{1,2,2,1,1\}$, $h = \{3,2,1\}$ $\Rightarrow$ $y = \{3,8,11,9,7,3,1\}$.
+
+\textbf{\color{blue}Analytical Method} \\
+Expand $y[n] = \sum_{m} x[m]\,h[n-m]$ directly. \\
+\textbf{Ex:} $y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0] + x[3]h[-1] + \ldots$ (terms with $h[k<0]$ vanish). \\
+\textbf{Ex (causal exponentials):} $x[n]=(0.8)^n u[n]$, $g[n]=(0.3)^n u[n]$: \\
+$c[n] = \sum_{m=0}^{n}(0.8)^m(0.3)^{n-m}\,u[n] = (0.3)^n \sum_{m=0}^{n}\!\left(\dfrac{0.8}{0.3}\right)^{\!m} u[n]$. \\
+Geometric series ($a=(0.3)^n$, $r=\tfrac{0.8}{0.3}$, $n\!+\!1$ terms): \\
+$c[n] = 2\bigl[(0.8)^{n+1} - (0.3)^{n+1}\bigr]\,u[n]$.
+
+\textbf{\color{blue}2-D Spatial Filtering (Correlation)} \\
+Output pixel $g(x,y) = \sum_{s}\sum_{t} w(s,t)\,f(x+s,\,y+t)$, where $w$ is the mask centred on $(x,y)$. \\
+Overlay mask centre on target pixel, multiply corresponding entries, sum all products. \\
+\textbf{Ex:} mask $w = \bigl[\begin{smallmatrix} 0 & \frac{1}{4} & 0 \\ \frac{1}{4} & \frac{1}{2} & \frac{1}{4} \\ 0 & \frac{1}{4} & 0 \end{smallmatrix}\bigr]$ $\Rightarrow$ weighted average of 4-neighbours + centre.
+
+\end{multicols*}
+\end{document}

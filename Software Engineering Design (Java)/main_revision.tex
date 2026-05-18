@@ -1,0 +1,807 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.2in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{inconsolata} % added for legibility, could remove
+\usepackage{parskip}
+ \usepackage{mathptmx} % To save space
+ \usepackage{microtype} % To save space
+\setlength{\parskip}{1pt}        % gap between paragraphs (was a full blank line)
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{1pt}{1pt}       % {left}{before}{after}
+\titlespacing*{\subsection}{0pt}{1pt}{1pt}
+
+\titleformat*{\section}{\normalfont\large\bfseries\color{red}}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\color{blue}}
+
+\lstdefinestyle{java}{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{red},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=java}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Identities
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{:-) Identities}
+
+\textbf{\color{blue}Stumbling vs. C++} \\
+.equals() to compare strings, not ==.
+Maybe add TDD example
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Java Intro, Packages \& Exceptions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Java Intro, Packages \& Exceptions}
+
+\textbf{\color{blue}First Java Program} 
+Every program is a class. File name \textbf{must} match class name. No header files.
+\begin{lstlisting}[language=Java]
+// HelloWorld.java
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello World!"); } }
+\end{lstlisting}
+
+\textbf{\color{blue}Compile \& Run}
+\begin{lstlisting}[language=Java]
+// Compile -> produces HelloWorld.class (bytecode)
+javac HelloWorld.java
+
+// Run via JVM (no .class extension!)
+java HelloWorld
+\end{lstlisting}
+\texttt{javac} = compiler, \texttt{java} = JVM. The JVM looks for \texttt{main} in the named class.
+
+\textbf{\color{blue}Exceptions} 
+
+\begin{lstlisting}[language=Java]
+// Checked exceptions must be declared OR caught
+// Option 1: Declare in signature (i.e., propagate further up call stack)
+public void open(String f) throws FileNotFoundException {
+    FileInputStream fis = new FileInputStream(f);
+}
+
+// Option 2: Try-Catch (plan "B")
+public void printFile(String fileName) {
+    FileInputStream fis = null;
+    try {
+        fis = new FileInputStream(fileName);
+    } catch (FileNotFoundException e) {
+        System.out.println("File not found: " + e);
+    }
+}
+
+// Multiple catches
+try { ... }
+catch (FileNotFoundException e) { ... }
+catch (IOException e) { ... }
+finally { /* always runs */ }
+\end{lstlisting}
+\textbf{Checked} = compile-time (must handle). \textbf{Unchecked} = runtime (optional).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Type Hierarchies \& Generics
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Type Hierarchies \& Generics}
+
+\textbf{\color{blue}Visibility Modifiers} 
+Java has 4 modifiers (most → least permissive):
+\begin{itemize}
+  \setlength\itemsep{0pt}
+  \item \textbf{public} — universal access
+  \item \textbf{protected} — same package + subclasses (even if different package)
+  \item \textbf{default} (no keyword) — same package only
+  \item \textbf{private} — within the class only
+\end{itemize}
+
+\textbf{\color{blue}Constructors} 
+No specialised syntax; no explicit return type. Member variables initialised in body.
+\textbf{Declaring any constructor removes the default no-args constructor.} (i.e.\ if you define one, the parameterless one is gone!)
+
+\textbf{\color{blue}Downcasting \& instanceof}
+\begin{lstlisting}[language=Java]
+@Override
+public boolean equals(Object x) {
+    if (x instanceof NaturalNumber) {
+        NaturalNumber n = (NaturalNumber) x; // safe downcast
+        return (n.value == this.value); // can access private fields (same class)
+    }
+    return false;
+}
+\end{lstlisting}
+Check actual type with \texttt{instanceof} before downcasting. The \texttt{equals} method is in the \texttt{NaturalNumber} class, so it can access private attributes of \texttt{x} after the downcast.
+
+\textbf{\color{blue}Why Override equals()?} 
+Default \texttt{equals()} compares references (memory addresses), not content. Two different objects with same data $\rightarrow$ not equal unless overridden.
+\begin{lstlisting}[language=Java]
+Person p1 = new Person("Alice");
+Person p2 = new Person("Alice");
+p1.equals(p2); // false without override! (different objects)
+
+@Override
+public boolean equals(Object o) {
+    if (o == null) return false;
+    if (!(o instanceof Person)) return false;
+    Person other = (Person) o;
+    return this.name.equals(other.name);
+}
+\end{lstlisting}
+\textbf{Pattern:} null check $\rightarrow$ \texttt{instanceof} check $\rightarrow$ downcast $\rightarrow$ compare fields. Override whenever you need value-based equality (e.g.\ searching in collections).
+
+\textbf{\color{blue}Abstract Classes}
+\begin{lstlisting}[language=Java]
+abstract class Shape {
+    int color;
+    abstract void draw(); // like a pure virtual function in C++
+}
+\end{lstlisting}
+Any class with an abstract method \textbf{must} be declared abstract. Cannot instantiate abstract classes.
+
+\textbf{\color{blue}Interfaces}
+\begin{lstlisting}[language=Java]
+interface Expression {
+    int evaluate(); // contract: what, not how
+}
+\end{lstlisting}
+An interface is a \textit{contract of what but not how}. Cannot instantiate interfaces or define state (attributes). Since Java 8: support constants, static methods, default method implementations.
+\textbf{Key rule:} a class can implement \textit{many} interfaces but extend only \textit{one} (abstract) class. Interfaces are Java's multiple inheritance.
+
+\textbf{\color{blue}Syntax Summary}
+\begin{lstlisting}[language=Java]
+public class A extends B implements C, D { ... }
+// A inherits from B; since A is not abstract, B must have all implementations of C, D
+
+public interface C extends E, F { ... }
+// interfaces can extend 1-many interfaces
+\end{lstlisting}
+Extend relationships: AC→AC, AC→C, C→C, C→AC(?). Class \texttt{extends} one; \texttt{implements} many. Interface \texttt{extends} many.
+
+\textbf{\color{blue}Generics}
+\begin{lstlisting}[language=Java]
+// Generic class: single type parameter E
+public class Pair<E> {
+    private E first, second;
+    public Pair(E f, E s) { first = f; second = s; }
+    public E getFirst()  { return first; }
+    public E getSecond() { return second; }
+}
+// Usage: diamond operator infers type
+Pair<String> p = new Pair<>("FIRST", "SECOND");
+int total = p.getFirst().length() + p.getSecond().length();
+// E resolved to String -> getFirst() returns String, so .length() works
+\end{lstlisting}
+\texttt{<E>} = type parameter (placeholder). At instantiation, supply concrete type (e.g.\ \texttt{String}). Compiler enforces type safety; no casts needed. Diamond \texttt{<>} on RHS infers type from LHS.
+
+\textbf{\color{blue}Lambda Expressions} 
+A lambda replaces a whole class that implements a functional interface (single-method interface). Instead of writing a separate class, define the method body inline.
+\begin{lstlisting}[language=Java]
+// Functional interface: one method, T -> R
+@FunctionalInterface
+public interface Function<T, R> {
+    R apply(T t);
+}
+
+// WITHOUT lambda: need a whole class
+class Doubler implements Function<Integer, Integer> {
+    @Override
+    public Integer apply(Integer x) { return x * 2; }
+}
+Function<Integer, Integer> f = new Doubler();
+f.apply(5); // returns 10
+
+// WITH lambda: same thing, one line
+Function<Integer, Integer> f = x -> x * 2;
+f.apply(5); // returns 10
+
+// Multi-line lambda (use braces + return)
+Function<Integer, Integer> g = x -> {
+    int result = x * 2;
+    return result;
+};
+\end{lstlisting}
+\texttt{c -> \{...\}} means ``define a method that takes \texttt{c} and does \texttt{\{...\}}''. The compiler infers \texttt{c}'s type from what the method expects (e.g.\ \texttt{Function<Color,Color>} $\Rightarrow$ \texttt{c} is a \texttt{Color}). Works for \textit{any} interface with exactly one abstract method.
+
+\textbf{\color{blue}Streams} 
+A stream is a pipeline over a collection: source $\rightarrow$ intermediate ops $\rightarrow$ terminal op.
+\begin{lstlisting}[language=Java]
+// Traditional loop
+for (Contact c : entries) {
+    c.getContactInfo().sendMessage(msg);
+}
+// Stream + lambda (equivalent)
+entries.stream().forEach(c -> c.getContactInfo().sendMessage(msg));
+
+// .map() transforms each element, then chain more ops
+entries.stream()
+    .map(c -> c.getContactInfo())   // Stream<Contact> -> Stream<ContactInfo>
+    .forEach(ci -> ci.sendMessage(msg));
+
+// Common stream operations
+list.stream()
+    .filter(x -> x > 5)        // keep elements matching predicate
+    .map(x -> x * 2)           // transform each element
+    .sorted()                  // sort
+    .collect(Collectors.toList()); // terminal: collect into List
+\end{lstlisting}
+\texttt{.stream()} converts collection to stream. \textbf{Intermediate} ops (\texttt{map}, \texttt{filter}, \texttt{sorted}) return streams (chainable). \textbf{Terminal} ops (\texttt{forEach}, \texttt{collect}, \texttt{count}) produce a \textbf{final result} (or side effect) and \textbf{consume} the stream --- no further chaining possible
+
+\textbf{\color{blue}Apparent vs Actual Types \& Late Binding}
+\textbf{Apparent type} = declared type (LHS, e.g.\ \texttt{List<Coordinate>}). \textbf{Actual type} = runtime type (RHS, e.g.\ \texttt{ArrayList<>}). Compiler checks methods against the \textit{apparent} type; JVM dispatches to the \textit{actual} type's implementation.
+\textbf{Late binding:} method called is determined at \textbf{runtime} (dynamic dispatch), not compile time (static dispatch). Don't guess performance --- use JMH / profiling.
+\textbf{Anonymous class with body:} double-brace \texttt{new ArrayList<>()\{\{ add(...); \}\}} creates an anonymous subclass + instance initialiser. Outer braces = class body, inner braces = initialiser. Same mechanism overrides methods inline:
+\begin{lstlisting}[language=Java]
+Coordinate c1 = new Coordinate(1, 4) { // anonymous subclass
+    @Override public String toString() { return "Wrong position"; }
+};
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Test Driven Development
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Test Driven Development}
+
+\textbf{\color{blue}TDD Cycle} 
+\textbf{Red $\rightarrow$ Green $\rightarrow$ Refactor:} 1.~Write \textit{failing} test (specifies behaviour) $\rightarrow$ 2.~Write \textit{simplest} code to pass $\rightarrow$ 3.~\textit{Refactor} (remove duplication, improve clarity). Keep cycles \textbf{short} for rapid feedback.
+
+\textbf{\color{blue}Four Elements of Simple Design} 
+A design is simple if it: 1.~\textbf{Behaves correctly} $\rightarrow$ 2.~\textbf{Minimises duplication} (one change $\Rightarrow$ one place) $\rightarrow$ 3.~\textbf{Maximises clarity} $\rightarrow$ 4.~\textbf{Has fewer elements}
+
+\textbf{\color{blue}Course Topics} 
+\textbf{Behavioural Correctness:} automated testing, TDD, mocks. \textbf{Design Patterns:} duplication, clarity, extensibility. \textbf{Architecture:} interactive apps, data processing, services. \textbf{Delivery:} agile, continuous delivery, deployment.
+
+\textbf{\color{blue}Software Development Phases}
+1.~\textbf{Requirements} capture $\rightarrow$ 2.~\textbf{Design} $\rightarrow$ 3.~\textbf{Implementation} $\rightarrow$ 4.~\textbf{Testing} $\rightarrow$ 5.~\textbf{Maintenance}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Mock Objects
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Mock Objects}
+
+\textbf{\color{blue}Command-Query Separation (CQS)} 
+Every method should be either a \textbf{command} or a \textbf{query}, not both.
+\textbf{Commands:} tell an object to do something. Return \texttt{void}, \textit{change state} (side effects). E.g.\ \texttt{list.add(x)}, \texttt{account.withdraw(50)}.
+\textbf{Queries:} ask an object for information. \textit{Return a value}, \textbf{no side effects} (calling 10 times $\Rightarrow$ same result). E.g.\ \texttt{list.size()}, \texttt{account.getBalance()}.
+
+\textbf{\color{blue}Mock Objects} 
+OOP = web of objects exchanging \textbf{messages} (Alan Kay). Mocks let you test \textbf{isolated components} by replacing collaborators with controlled stand-ins.
+\textbf{Assertion tests:} verify \textit{logic} --- check return value or final state.
+\textbf{Mock tests:} verify \textit{messaging} --- check the right messages were sent to collaborators. Use when testing interaction/delegation between objects.
+
+\textbf{\color{blue}JMock Setup} 
+\texttt{@Rule public JUnitRuleMockery context = new JUnitRuleMockery();} creates the mock context. Mocks created via \texttt{context.mock(Iface.class)}. Subject receives mocks via constructor injection.
+
+\textbf{\color{blue}JMock Test Skeleton (Complete)}
+\begin{lstlisting}[language=Java]
+@Rule // MANDATORY -- without this, expectations are never verified!
+public JUnitRuleMockery context = new JUnitRuleMockery();
+
+// Mock the INTERFACE, not the concrete class
+Brake front = context.mock(Brake.class, "front"); // name disambiguates
+Brake rear  = context.mock(Brake.class, "rear");
+
+@Test
+public void brakeAppliesBothBrakes() {
+    Bike bike = aBike().withFrontBrake(front) // inject mocks via builder/constructor
+                       .withRearBrake(rear).build();
+    context.checking(new Expectations() {{
+        exactly(1).of(front).apply(); // void -> no will()
+        exactly(1).of(rear).apply();
+    }});
+    bike.brake(); // MUST call the method under test!
+}
+
+// will(returnValue(x))  -> non-void queries only
+// will(throwException(e)) -> to make a mock throw
+// never(mock)           -> assert zero calls
+\end{lstlisting}
+\textbf{Checklist:} (1)~\texttt{@Rule} on context. (2)~Mock \textit{interfaces}, not classes. (3)~\textbf{Inject} mocks into SUT. (4)~Set expectations. (5)~\textbf{Call the method under test.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Reuse and Extensibility
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Reuse and Extensibility}
+\textbf{\color{blue}Open-Closed Principle (OCP)}
+Open for \textbf{extension}, closed for \textbf{modification}: add new behaviour by adding new code (subclasses, strategy implementations), never by editing existing working code. Polymorphism (inheritance or composition) enables OCP by allowing new variants without touching the caller. \texttt{final} prevents further subclassing/overriding when you want to lock a class down.
+
+\textbf{\color{blue}Template Method Pattern} 
+Superclass defines algorithm skeleton; subclasses override abstract \textit{hook methods} to vary specific steps. Good OCP example: adding a new variant = adding a new subclass, superclass untouched. Drawback: introduces strong coupling via inheritance.
+
+\textbf{\color{blue}Strategy Pattern} 
+Replace inheritance with \textbf{composition}: extract the varying part into a \textit{peer} object (the strategy) behind an interface, and hold a reference to it in the core object. Swap behaviour at runtime by injecting a different strategy. \textbf{Prefer composition over inheritance} --- avoids tight superclass coupling, more flexible, easier to test (can mock the strategy).
+
+\textbf{\color{blue}Template Method Pattern}
+Superclass defines algorithm skeleton; subclasses override abstract \textit{hook methods} to vary specific steps. Adding a new variant = new subclass, superclass untouched (OCP). Drawback: strong coupling via inheritance.
+\begin{lstlisting}[language=Java]
+public abstract class Sequence implements Iterable<Integer> {
+    public int term(int i) { /* shared: validation, delegation */ return validTerm(i); }
+    protected abstract int validTerm(int i); // hook
+}
+public class FibonacciSequence extends Sequence {
+    protected int validTerm(int i) { return i < 2 ? 1 : term(i-1) + term(i-2); }
+}
+\end{lstlisting}
+
+\textbf{\color{blue}Strategy Pattern}
+Extract varying part into a \textit{peer} object behind an interface; core holds a reference. Swap behaviour at runtime via constructor injection. \textbf{Prefer composition over inheritance} --- avoids tight superclass coupling, easier to test/mock.
+\begin{lstlisting}[language=Java]
+public interface TermComputation { int compute(int n); }
+
+public class Sequence implements Iterable<Integer> {
+    private final TermComputation strategy;
+    public Sequence(TermComputation s) { strategy = s; }
+    public int term(int i) { return strategy.compute(i); }
+}
+// Usage: new Sequence(new FibComputation());
+\end{lstlisting}
+
+\textbf{\color{blue}Template vs Strategy Coupling}
+Template: $Ca(\text{Sequence})=2$, $Ce(\text{sub})=1$ each --- tightly coupled via inheritance. Strategy: $Ce(\text{Sequence})=1$ (interface only), implementations are independent --- loosely coupled, swappable at runtime.
+
+\textbf{\color{blue}Coupling Metrics} 
+\textbf{Afferent (Ca):} how many other classes \textit{use} this class (A = Arrive). High Ca $\Rightarrow$ high responsibility; if this class breaks, it breaks \textit{them}. 
+\textbf{Efferent (Ce):} how many other classes this class \textit{depends on} (E = Exit). High Ce $\Rightarrow$ high exposure; if \textit{they} break, this class breaks. 
+\textbf{Instability} $I = \dfrac{Ce}{Ca + Ce}$, ranges $[0,1]$. $I=0$ = maximally stable (many dependents, few dependencies). $I=1$ = maximally unstable.
+Inheritance always introduces strong coupling.
+
+\textbf{\color{blue}Complexity Metrics} 
+\textbf{ABC:} assignments + branches + conditions (McCabe cyclomatic complexity). 
+\textbf{WILT:} whitespace integrated over lines of text (indentation depth proxy). 
+\textbf{Method length:} simple line/indentation counting. 
+\textbf{Turbulence graph:} plots complexity (y) vs.\ commits (x). Files in upper-right (high complexity + frequent changes) are highest risk --- prioritise refactoring there.
+Tools: Code Climate, network visualisation (inheritance hierarchy, commit log coupling).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Creation and Dependencies
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Creation and Dependencies}
+
+\textbf{\color{blue}Immutability Preference}
+Prefer \textbf{immutable objects}: set all fields \texttt{final} where possible, initialise everything in the constructor. Reduces bugs from unexpected state changes.
+
+\textbf{\color{blue}Factory Method}
+A \textbf{static method} that creates and returns an object --- gives a \textit{name} to the creation, unlike a constructor. Can have multiple factory methods with different names on the same class. Make the \textbf{product's} constructor private/package-private to enforce use of factory methods. Making the \textit{factory's} constructor private is pointless if all methods are static.
+\begin{lstlisting}[language=Java]
+// BikeFactory.java -- separate top-level class (peer, not nested)
+public class BikeFactory {
+    public static Bike mountainBike(int size) {
+        return new Bike(size, Material.ALUMINIUM, Tyres.WIDE,
+                        false, true, new DiscBrake(), new DiscBrake());
+    }
+    public static Bike raceBike(int size) {
+        return new Bike(size, Material.CARBON, Tyres.NARROW,
+                        false, false, new RimBrake(), new RimBrake());
+    }
+}
+// Bike.java -- package-private constructor enforces factory use
+Bike(int size, Material frame, ...) { ... }
+
+// Usage: clear, named, intention-revealing
+Bike b = BikeFactory.mountainBike(53);
+\end{lstlisting}
+\textbf{Common mistake:} factory methods returning the \textit{factory} type instead of the \textit{product}. Return type must be \texttt{Bike}, not \texttt{BikeFactory}. Only expose params the caller should choose (e.g.\ size); bike-type properties are determined by the method name.
+
+
+
+\textbf{\color{blue}Factory Object}
+Used to \textbf{defer} the decision of which exact type to create until \textbf{runtime} (e.g.\ based on configuration). Returns any subtype of the declared return type, used polymorphically by the caller. Can also implement a functional interface (e.g.\ \texttt{Supplier<Logo>}).
+\begin{lstlisting}[language=Java]
+class LogoFactory {
+    static Logo createLogo() {
+        if (config.country().equals(Country.UK))
+            return new FlagLogo("Union Jack");
+        return new DefaultLogo(); // any Logo subtype
+    }
+}
+\end{lstlisting}
+
+\textbf{\color{blue}Abstract Factory Pattern}
+When a \textit{family} of related objects must be created together (e.g.\ UI widgets for a platform), define a \texttt{WidgetFactory} interface with methods like \texttt{createScrollBar()}, \texttt{createMenu()}, etc. Each platform provides its own factory implementation. Can even use a factory to choose the factory.
+
+\textbf{\color{blue}Builder Pattern}
+Used when a constructor has \textbf{many parameters}, many of which are optional. A separate \textbf{mutable} builder object collects parameters via named methods, then \texttt{.build()} produces an \textbf{immutable} final object in a valid state. Each \texttt{with*()} method returns \texttt{this} $\Rightarrow$ \textbf{fluent interface} (method chaining). Builder can be an \textbf{inner class} of the target (lets \texttt{build()} access a private constructor). Combines well with factory methods.
+\begin{lstlisting}[language=Java]
+// Inner class of Bike -- can access Bike's private constructor
+public static class BikeBuilder {
+    private Integer size;          // mandatory -- no default
+    private Brake frontBrake, rearBrake;
+    private boolean hasLights = false;    // optional defaults
+    private boolean hasMudguards = false;
+
+    private BikeBuilder() {}
+    public static BikeBuilder aBike() { return new BikeBuilder(); }
+
+    public BikeBuilder withSize(int s) { size = s; return this; }
+    public BikeBuilder withFrontBrake(Brake b) { frontBrake = b; return this; }
+    public BikeBuilder withLights() { hasLights = true; return this; }       // NOT withLights(boolean)!
+
+    public Bike build() {
+        if (size == null || frame == null) throw new IllegalStateException();
+        return new Bike(size, frame, tyres, hasLights, hasMudguards,
+                        frontBrake, rearBrake);
+    }
+}
+// Usage (e.g. inside BikeFactory):
+Bike b = aBike().withSize(53).withFrame(Material.STEEL)
+    .withTyres(Tyres.NARROW).withLights().withMudguards()
+    .withFrontBrake(new DiscBrake()).withRearBrake(new RimBrake()).build();
+\end{lstlisting}
+\textbf{API style:} \texttt{.withMudguards()} not \texttt{.withMudguards(true)} --- presence of the call is the signal, absence is the default. Examiner feedback explicitly penalises boolean-flag fluent methods.
+\textbf{Validate in build():} throw if mandatory fields are missing. \textbf{aBike() must be static} --- otherwise you need an existing builder to create a builder.
+Note: Python's \textbf{named arguments + defaults} achieve similar clarity without needing a builder: \texttt{Bike(size=53, frame=STEEL)}.
+
+\textbf{\color{blue}Builder Placement \& Style Notes}
+Builder class can be an \textbf{inner class} of the target --- try both in exercises. Long chained \texttt{.with*()} calls should be split across lines for readability but kept consistent. Default values in builder fields avoid null.
+
+\textbf{\color{blue}Singleton Pattern}
+Ensures \textbf{only one instance} exists; provides a global access point via \texttt{getInstance()}. Constructor is \textbf{private}. \textbf{Eager} init: assign the static field at declaration. \textbf{Lazy} init: create on first \texttt{getInstance()} call, but must mark method \texttt{synchronized} for thread safety. \textbf{Caution:} effectively a global variable --- hard to reason about, creates hidden coupling, difficult to test (can't substitute a mock). Most of the time you don't \textit{require} a singleton, you just \textit{happen} to have one.
+\begin{lstlisting}[language=Java]
+public class BankAccountStore {
+    // Eager:
+    private static BankAccountStore instance = new BankAccountStore();
+    private BankAccountStore() {} // private constructor
+    public static BankAccountStore getInstance() { return instance; }
+
+    // Lazy (thread-safe):
+    private static BankAccountStore instance; // no init
+    public static synchronized BankAccountStore getInstance() {
+        if (instance == null) instance = new BankAccountStore();
+        return instance;
+    }
+}
+\end{lstlisting}
+
+\textbf{\color{blue}Singleton \& Testing}
+Singleton forces use of the \textbf{production object} in tests (can't substitute a mock) $\Rightarrow$ typically avoided at unit-test level. Fix: apply dependency inversion --- inject the dependency instead of calling \texttt{getInstance()} directly. To generate a substitute: use an \textbf{anonymous object} (inline implementation of the interface) or a \textbf{mock object} (via JMock/Mockito).
+
+\textbf{\color{blue}Dependency Inversion (Managing Dependencies)}
+Problem: \texttt{PushSwitch} creates \texttt{Light()} internally $\Rightarrow$ tightly coupled by name, can't reuse with a \texttt{Fan}. Solution: accept the collaborator via \textbf{constructor injection} --- pass in any object that provides the required methods. In Java (statically typed), define an \textbf{interface} for the role (e.g.\ \texttt{Switchable} with \texttt{on()}/\texttt{off()}); the switch depends on the interface, not the concrete class.
+\begin{lstlisting}[language=Java]
+interface Switchable { void on(); void off(); }
+
+class PushSwitch {
+    private final Switchable device;
+    PushSwitch(Switchable device) { this.device = device; }
+    void press() { on = !on; if (on) device.on(); else device.off(); }
+}
+class Fan implements Switchable { ... }
+// Usage: new PushSwitch(new Fan()); // or new Light(), etc.
+\end{lstlisting}
+
+\textbf{\color{blue}Singleton $\times$ Dependency Problem}
+Calling \texttt{BankAccountStore.getInstance()} inside \texttt{BankTransfer} creates \textbf{tight coupling} by name $\Rightarrow$ can't substitute a mock for testing, and tests hit real data with side effects. Fix: apply dependency inversion --- inject the store via constructor instead of accessing the singleton directly.
+
+\textbf{\color{blue}Record Classes}
+A \texttt{record} is a concise way to declare an \textbf{immutable data carrier}. The compiler auto-generates \texttt{equals()}, \texttt{hashCode()}, \texttt{toString()}, and accessors. Uses \textbf{structural equality} (not referential), so works correctly as a \texttt{HashMap} key.
+\begin{lstlisting}[language=Java]
+record Coordinate(int x, int y) {}
+// Auto-generates: equals(), hashCode(), toString(), x(), y()
+// Structural equality: new Coordinate(1,1).equals(new Coordinate(1,1)) == true
+
+Map<Coordinate, Integer> freq = new HashMap<>();
+freq.merge(new Coordinate(1,1), 1, Integer::sum); // works because equals/hashCode correct
+\end{lstlisting}
+
+\textbf{\color{blue}Sealed Classes}
+\texttt{sealed} restricts which classes may extend/implement --- listed via \texttt{permits}. Subclasses must be \texttt{final}, \texttt{sealed}, or \texttt{non-sealed}. Compiler knows all subtypes $\Rightarrow$ \textbf{exhaustive} \texttt{switch} (no \texttt{default} needed).
+\textbf{Contrast with enum:} enum restricts \textit{instances} (fixed set of values, same structure); sealed restricts \textit{subclasses} (each can have different fields/behaviour, unlimited instances).
+\begin{lstlisting}[language=Java]
+public sealed interface PaymentFeeStrategy
+    permits BankTransferFee, CreditCardFee, PaypalFee {}
+public final class PaypalFee implements PaymentFeeStrategy { ... }
+
+return switch (paymentType) {
+    case BankTransferFee b -> b.calculateFee(amount);
+    case CreditCardFee  c -> c.calculateFee(amount);
+    case PaypalFee      p -> p.calculateFee(amount);
+}; // exhaustive -- no default needed
+\end{lstlisting}
+
+\textbf{\color{blue}Data-Oriented Programming (DOP)}
+Four principles: (1)~\textbf{Data is central} --- records represent pure data, not behaviour-heavy objects. (2)~\textbf{Immutability} --- safer, easier reasoning, thread-friendly. (3)~\textbf{Closed set of variants} --- sealed classes give compile-time guarantees. (4)~\textbf{Externalised behaviour} --- logic lives in processors/functions (e.g.\ switch over sealed types), not scattered across subclass overrides.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Interactive Applications
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Interactive Applications}
+
+\textbf{\color{blue}Control Inversion}
+Traditional programs run top-to-bottom with control in the program. Interactive applications \textbf{defer control to the user} --- execution is driven by user events (clicks, typing). This requires an \textbf{event-based programming model}: ``when X happens, do Y''.
+
+\textbf{\color{blue}Observer Pattern}
+Instead of polling (``are we there yet?''), \textbf{register a callback} to be notified when a subject's state changes (= publish-subscribe). A \textbf{subject} maintains a list of observers; on state change, it calls a common interface method on each registered observer.
+\begin{lstlisting}[language=Java]
+// Swing example: JButton = subject, ActionListener = observer
+button.addActionListener(new ActionListener() {
+    public void actionPerformed(ActionEvent e) {
+        textField.setText("Pressed");
+    }
+});
+\end{lstlisting}
+JButton holds ActionListeners via \textbf{composition}. Can register 1-to-many observers on the same subject.
+
+\textbf{\color{blue}Model-View-Controller (MVC)}
+Separates interactive apps into 3 parts: \textbf{Model} = data + business logic (algorithms, computation). \textbf{View} = display/rendering. \textbf{Controller} = interprets user input, calls model methods, may trigger view update.
+Benefits: separation of concerns (frontend vs backend teams), \textbf{multiple views on the same model}.
+\textbf{Approach:} build everything in one unit first, then split into MVC. In Swing, V and C are often tightly linked --- don't force total separation, but \textbf{keep M clearly separate}. Unit-test the model extensively; UI testing is harder.
+\begin{lstlisting}[language=Java]
+// --- Model: pure data + logic, no UI imports ---
+class CounterModel {
+    private final List<Updatable> views = new ArrayList<>();
+    private int count;
+    public void addObserver(Updatable o) { views.add(o); }
+    public void increment() {
+        count++;
+        for (Updatable v : views) v.update(this); // notify
+    }
+    public int count() { return count; }
+}
+
+// --- View: display only, receives controller via DI ---
+class CounterView implements Updatable {
+    private final JTextField text = new JTextField(10);
+    public CounterView(ActionListener controller) {
+        JButton btn = new JButton("Press");
+        btn.addActionListener(controller); // wire controller
+        // ... add to JFrame/JPanel ...
+    }
+    public void update(CounterModel m) {
+        text.setText(String.valueOf(m.count()));
+    }
+}
+
+// --- Controller + Wiring ---
+public class App {
+    private CounterView view = new CounterView(new Controller());
+    private CounterModel model = new CounterModel();
+    public App() { model.addObserver(view); }
+    class Controller implements ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            model.increment(); // controller -> model -> notifies view
+        }
+    }
+}
+\end{lstlisting}
+Flow: user clicks $\rightarrow$ controller's \texttt{actionPerformed} $\rightarrow$ model updates state $\rightarrow$ model notifies observers $\rightarrow$ view redraws. Model has \textbf{no dependency on View} (uses \texttt{Updatable} interface + observer list $\Rightarrow$ reusable, testable).
+
+\textbf{\color{blue}Presentation-Abstraction-Control (PAC)}
+For \textbf{hierarchical UIs} (nested panels, e.g.\ IDE settings). Each panel is an \textbf{agent} = mini-MVC (Presentation $\approx$ View, Abstraction $\approx$ Model, Control $\approx$ Controller). Agents form a \textbf{tree}; controllers communicate \textbf{only one level up/down}. E.g.\ changing any preference propagates up to the top-level Apply button agent.
+\textbf{Downside:} cross-tree updates (RHS change $\rightarrow$ LHS update) must propagate all the way up then down --- expensive wiring.
+
+\textbf{\color{blue}Wormholes \& Event Bus}
+\textbf{Wormholes:} allow direct cross-tree communication in PAC --- more efficient but \textbf{degrades hierarchical structure}.
+\textbf{Event Bus:} agents subscribe to a central broadcast channel instead of forming a tree. Any agent publishes events; all relevant subscribers react. More productive for cross-cutting updates, but \textbf{loses structural clarity} --- hard to reason about what triggers what.
+
+\textbf{\color{blue}Java Swing Basics (Quick Ref)}
+\texttt{JFrame} = window. Don't extend it --- prefer composition. \texttt{JPanel} = canvas for laying out components. Add panel via \texttt{frame.getContentPane().add(panel)}. Components: \texttt{JTextField}, \texttt{JButton}, \texttt{JLabel}, \texttt{JComboBox}, etc. Use \textbf{layout managers} for precise positioning.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% System Integration
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{System Integration}
+
+\rule{\linewidth}{2pt}
+\section*{System Integration}
+
+\textbf{\color{blue}Goal \& Motivation}
+Reuse existing components (libraries, services, open-source) to improve flexibility and testability. All integration patterns use \textbf{delegation}: wrap an object, forward calls, add/translate/restrict as needed. Patterns look similar but solve \textbf{different problems}.
+
+\textbf{\color{blue}Adapter Pattern}
+\textit{Problem:} existing component has the right \textbf{behaviour} but the wrong \textbf{interface}. Analogy: travel adaptor --- hotel has electricity, but wrong plug shape.
+\textit{Solution:} write a wrapper (adapter) that implements the interface the client expects and delegates to the adaptee. Client and adaptee are \textbf{unchanged}.
+\begin{lstlisting}[language=Java]
+interface Logger { void log(String msg); }
+
+class EmailLogAdapter implements Logger {
+    private final EmailSender emailer;
+    EmailLogAdapter(EmailSender e) { emailer = e; }
+    public void log(String msg) {
+        emailer.openConnection();
+        emailer.createEmail(msg);
+        emailer.send(); // one interface call -> multiple adaptee calls
+    }
+}
+// Client uses Logger; doesn't know about EmailSender
+\end{lstlisting}
+Adapter may map \textbf{one} interface call to \textbf{many} adaptee calls (e.g.\ connect + create + send).
+
+\textbf{\color{blue}Decorator Pattern}
+\textit{Problem:} component has the \textbf{right interface} and participates in the system, but sometimes we want \textbf{extra behaviour}. Modifying its code adds the behaviour \textit{always}; we only want it \textit{sometimes}.
+\textit{Solution:} wrap the object in a decorator that implements the \textbf{same interface}. Decorator delegates most calls, adds processing before/after. Client doesn't care whether it talks to the original or the decorated version --- they're interchangeable.
+\begin{lstlisting}[language=Java]
+// Nested constructors are typical for decorators:
+Logger logger = new TimestampDecorator(new FileLogAdapter(new FileWriter("app.log")));
+// Java I/O uses this extensively:
+BufferedReader in = new BufferedReader(new FileReader("foo.in"));
+// BufferedReader adds buffering; delegates actual reading to FileReader
+\end{lstlisting}
+\textbf{Adapter vs Decorator:} adapter changes the \textit{interface} (X $\to$ Y); decorator keeps the \textit{same interface} but enriches behaviour (X $\to$ better X).
+
+\textbf{\color{blue}Facade Pattern}
+\textit{Problem:} complex component/subsystem with many operations, but we only need a \textbf{subset}. Want to hide/safeguard the rest (e.g.\ user controls vs expert/maintenance controls).
+\textit{Solution:} wrap everything behind a fa\c{c}ade class that exposes only the simple operations the client needs. Facade \textbf{coordinates} underlying objects but adds no new behaviour.
+
+\textbf{\color{blue}Simplicator Pattern}
+Variant of facade for \textbf{inter-system} communication. Legacy system uses proprietary protocol $\Rightarrow$ every change requires updating all clients. Simplicator presents a \textbf{standardised interface} (typically HTTP) in front of the legacy API. Benefit: by converting to a standard protocol, can plug in \textbf{off-the-shelf} components (e.g.\ HTTP caches) without writing custom code.
+
+\textbf{\color{blue}Proxy Pattern}
+\textit{Problem:} want to \textbf{control access} to an expensive/remote resource --- authentication, load balancing, caching.
+\textit{Solution:} proxy shares the \textbf{same interface} as the real service; client doesn't know which it uses. Proxy may or may not delegate each request.
+\begin{lstlisting}[language=Java]
+class CachingProxy implements Service {
+    private final Service downstream;
+    private final Map<Query, Result> cache = new HashMap<>();
+    CachingProxy(Service ds) { downstream = ds; }
+    public Result request(Query q) {
+        if (cache.containsKey(q)) return cache.get(q); // cache hit
+        Result r = downstream.request(q);              // cache miss
+        cache.put(q, r);
+        return r;
+    }
+}
+\end{lstlisting}
+May need to \textbf{expire} stale entries or evict when cache grows too large.
+\textbf{Caching + Simplicator:} if the simplicator exposes HTTP, insert an OTS HTTP cache (Squid, Varnish) with cache-control headers --- no custom caching code needed.
+
+\textbf{\color{blue}Pattern Summary} \\
+{\footnotesize
+\begin{tabular}{@{}l l l@{}}
+\textbf{Pattern} & \textbf{Motivation} & \textbf{Interface} \\
+Adapter & right behaviour, wrong interface & changes interface \\
+Decorator & right interface, want extra behaviour & same interface \\
+Facade & too complex, want simpler access & new (simpler) \\
+Simplicator & facade for legacy systems & standardised (HTTP) \\
+Proxy & control/protect expensive resource & same interface \\
+\end{tabular}}
+
+\textbf{\color{blue}Hexagonal Architecture (Ports \& Adapters)}
+Core idea: don't think in layers; think of an \textbf{onion}. Centre = business/domain logic, programmed to \textbf{our own interfaces} (ports). Outer ring = third-party services (web API, DB, UI, PDF, etc.). Between them = \textbf{adapters} converting third-party APIs to our ports.
+\textbf{Benefit:} core code is never polluted by third-party API specifics. Swapping a provider (e.g.\ change DB) $\Rightarrow$ build a new adapter, core stays untouched.
+
+\textbf{\color{blue}Testing in Hexagonal Architecture}
+\textbf{Unit tests} ($\sim$70\%): test core logic \textbf{in isolation}. Mock adapters at the port interface $\Rightarrow$ fast (seconds for thousands), focused feedback on behaviour. Everything in the core should be unit-testable.
+\textbf{Integration tests} ($\sim$20\%): test that \textbf{our adapters} work correctly with the real third-party system (e.g.\ write/read from actual DB, check SQL syntax, serialisation). Do \textbf{not} test business logic here --- only that connections and translations work.
+\textbf{System tests} ($\sim$10\%): invoke the \textbf{whole system} end-to-end with real third-party services. Slow, no focused feedback on \textit{where} something broke, but the \textbf{only} way to guarantee E2E correctness. Run as final check before declaring a release. Test a couple of main scenarios, not every behaviour.
+\textbf{Pyramid:} 70 unit / 20 integration / 10 system.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Process: Scrum / Kanban
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Process: Scrum / Kanban}
+
+\textbf{\color{blue}Scrum Overview} 
+Self-organising, \textbf{cross-functional} team: \textbf{Product Owner} (PO, owns backlog priority), \textbf{Scrum Master} (SM, facilitates process), \textbf{Dev Team}. Work in short \textbf{sprints} ($\leq$ 1 month). Each sprint produces a \textit{potentially releasable product increment}.
+
+\textbf{\color{blue}Scrum Events (all time-boxed, non-optional)} 
+\textbf{Sprint Planning} ($\leq$ 8h): decide \textit{what} to build (end) and \textit{how} (means). Items move from Product Backlog $\rightarrow$ Sprint Backlog.
+\textbf{Daily Scrum / Stand-up} ($\leq$ 15min): sync activities, plan next 24h, surface blockers.
+\textbf{Sprint Review} ($\leq$ 4h, \textbf{led by PO}): inspect the \textit{product} --- what was done, what's next.
+\textbf{Sprint Retrospective} ($\leq$ 3h, \textbf{led by SM}): inspect the \textit{process} --- what worked, what didn't, bottlenecks.
+\textbf{Key distinction:} Review = \textit{product} focus (PO). Retro = \textit{process} focus (SM).
+
+\textbf{\color{blue}Scrum Roles (Detail)} 
+\textbf{Product Owner:} responsible for \textit{product success}. Provides \textbf{vision \& strategy}, communicates value proposition and business goals. Provides \textbf{product details} and makes prioritisation calls (often based on customer feedback). Interfaces between team $\leftrightarrow$ customers $\leftrightarrow$ senior management. Single PO avoids conflicting priorities. 
+\textbf{Scrum Master:} responsible for \textit{process success} --- helps team adopt agile practices. Interfaces between team $\leftrightarrow$ senior management (HR, business groups). Facilitates \textbf{collaboration} on the product backlog, chairs meetings, resolves blockers, manages/motivates people. Facilitates all \textbf{scrum events}: sprint, planning, daily scrum, review, retrospective. Key traits: organisation, time management, mediation, technical understanding, fairness. The SM is a \textbf{servant} to the team.
+\textbf{Dev Team:} delivers the next potentially releasable product increment.
+
+\textbf{\color{blue}PO Anti-Patterns}
+\textbf{Overrules:} PO delegates then reverses dev decisions mid-sprint. Dev decisions (unless horrendous) should only be revisited at sprint end. PO should \textbf{not make implementation decisions} --- may help \textit{reflect} on them. Compromise: make smaller, more reversible implementation decisions.
+\textbf{Pushes too hard:} one long-term challenging goal $>$ fifteen stressful short-term ones. XP rule of \textbf{sustainable work} --- never work overtime for a second consecutive week. Pushing too hard is short-sighted.
+\textbf{Cuts quality:} quality decisions should be made at a higher level, resisted by the PO, and recorded.
+
+\textbf{\color{blue}SM Anti-Patterns}
+\textbf{Inappropriate SM:} not responsible enough (throughput), not humble enough (serving), not collaborative enough (support), not committed enough (clearing impediments), not knowledgeable enough (technical communication), not influential enough (persuasion).
+\textbf{SM on the dev team:} conflict of interest --- harder to speak for the team as a whole $\Rightarrow$ loss of impartiality.
+\textbf{SM makes decisions:} SM should \textbf{not} make implementation decisions --- those belong to the dev team. SM provides options, helps devs reflect, and can segment tasks for daily stand-ups.
+
+\textbf{\color{blue}Dev Anti-Pattern: No Buy-In}
+If developers don't buy in to the process, they may actively impede it. Team commitment and shared ownership are essential.
+
+\textbf{\color{blue}Group Dynamics Indicators}
+\textbf{Consistent} --- shared definition of done.
+\textbf{Diverse} --- multiple people contributing on multiple issues; pair programming encouraged.
+\textbf{Prioritised} --- labelled items propagate in order; use \textbf{MoSCoW} (Must / Should / Could / Won't).
+\textbf{Branching} --- feature branches + PRs; commit messages reference issues.
+\textbf{Transparent} --- workload review, meeting times, meeting notes visible.
+
+\textbf{\color{blue}Getting Started (Practical)}
+(1)~Decide PO, SM, devs. (2)~Together populate backlog ($\sim$10 min sprint planning). (3)~PO prioritises backlog items using MoSCoW and adds detail. (4)~SM sets up stand-ups, shared repo, working policies (include $\geq 1$ standup; offer online meetings if remote). (5)~Devs take items off backlog --- work in small increments, use feature branching, pair programming encouraged.
+
+\rule{\linewidth}{2pt}
+\section*{Kanban}
+
+\textbf{\color{blue}Overview}
+Kanban (Japanese: ``signboard''; Toyota: ``signal card'') originates from lean manufacturing. Work items are \textbf{note cards} (sticky notes) that flow across a \textbf{sign board}. Five-step process per item: take from backlog $\to$ \textbf{specify} $\to$ \textbf{implement} $\to$ \textbf{validate} $\to$ deliver.
+
+\textbf{\color{blue}The Sign Board}
+Columns: \textbf{Backlog} | \textbf{Specification} (doing/done) | \textbf{Implementation} (doing/done) | \textbf{Validation} (doing/done). Each phase except backlog is split into \textbf{doing} and \textbf{done} sub-columns. Cards move left-to-right through the board. As cards move, team members write their \textbf{names} alongside the task description on the card they select.
+
+\textbf{\color{blue}Work In Progress (WIP) Limits}
+Each column has a \textbf{maximum number of cards} allowed (the WIP limit). Goal: \textbf{smooth workflow} and \textbf{waste elimination}. E.g.\ Specification (4), Implementation (5), Validation Doing (4). Prevents overloading any stage.
+
+\textbf{\color{blue}Daily Standup}
+$\leq$15 min, \textbf{any team member} can run it (role should be \textbf{rotated}, documentation should reflect this). Only compulsory question: ``Does anyone need any help?''
+
+\textbf{\color{blue}Kanban Planning}
+Five activities: (1)~\textbf{Populate the backlog} --- write a descriptive name per item on its own card. (2)~\textbf{Establish MVP} --- divide cards into prioritised buckets using \textbf{MoSCoW}: Must have (0), Should have (1), Could have (2), Won't have / nice to have (3). (3)~\textbf{Order work incl.\ technical debt} --- ordered priority-0 cards form the initial backlog; thereafter priority 1/2/3 cards compete for backlog space with \textbf{technical debt} items. (4)~\textbf{Estimate features \& tasks} --- predict how soon individual cards and groups of cards will be done. (5)~\textbf{Track expected completion date}: days to completion $= \dfrac{\text{CTE}}{\text{TCR} - \text{TAR}}$ where \textbf{CTE} = cards remaining, \textbf{TCR} = cards done/day, \textbf{TAR} = cards added/day.
+
+\textbf{\color{blue}Kanban Troubleshooting}
+(1)~\textbf{All intermediate items done} $\Rightarrow$ idle member helps at a \textit{later} step.
+(2)~\textbf{No intermediate items done} $\Rightarrow$ idle member helps at an \textit{earlier} step.
+(3)~\textbf{Steps often blocked} $\Rightarrow$ call a stand-up/planning meeting; may need to adjust WIP limits; someone may need help with an item that is too big or too vaguely specified.
+(4)~\textbf{Bugs cause disruption} $\Rightarrow$ complicated bug fix becomes a separate card (technical debt).
+(5)~\textbf{Long discussions} $\Rightarrow$ defer to a separate meeting.
+(6)~\textbf{Poor attendance} $\Rightarrow$ ask others to move cards, consider a virtual sign board.
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% TO ADD
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\textbf{Things to be added}
+
+% depends on how good autocompletion is on lab machines in exam // add a block for an assert that statement, for example from bookquerysearch
+package ic.doc.strategy;
+
+import org.junit.Test;
+
+import static ic.doc.matchers.IterableBeginsWith.beginsWith;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
+
+public class TriangleNumbersSequenceTest {}
+
+// enum class
+
+// throwing expections
+
+\end{multicols*}
+\end{document}

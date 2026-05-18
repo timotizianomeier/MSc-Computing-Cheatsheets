@@ -1,0 +1,1064 @@
+\documentclass[10pt]{article}
+\usepackage[a3paper,landscape,margin=0.5in]{geometry}
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{black!80},
+  stringstyle=\color{teal},
+  numbers=none,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\lstset{style=cpp}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible
+}
+
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{multicols*}{4}
+\raggedcolumns
+
+{\color{red}
+\section*{Exam start - you got this! :-)}
+x) Read mark distribution and plan time (20 / \% / 10 or 5)  \newline
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Image filtering
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Image Filtering}
+
+\subsection*{Convolution Complexity}
+\begin{itemize}
+  \item \textbf{Setup:} Image size $N \times N$, Kernel size $K \times K$
+  \item \textbf{Per pixel:} $K^2$ multiplications + $(K^2 - 1)$ summations
+  \item \textbf{Total ($N^2$ pixels):} $N^2K^2$ multiplications, $N^2(K^2-1)$ summations
+  \item \textbf{Complexity:} $\mathcal{O}(N^2K^2)$ $\Rightarrow$ aim for linear complexity
+  \item Low pass filter, keeps low-frequency signal (regions with uniform intensities), removes high-frequency (noise or sharpness)
+\end{itemize}
+
+\subsection*{Separable Filtering Complexity}
+\begin{itemize}
+  \item \textbf{Setup:} Image $N \times N$, two kernels: $1 \times K$ then $K \times 1$
+  \item \textbf{Per pixel (each kernel):} $K$ multiplications + $(K-1)$ summations, done twice
+  \item \textbf{Total:} $2N^2K$ multiplications, $2N^2(K-1)$ summations
+  \item \textbf{Complexity:} $\mathcal{O}(N^2K)$ vs $\mathcal{O}(N^2K^2)$ $\Rightarrow$ significant speedup for large $K$
+\end{itemize}
+
+\subsection*{Gaussian Filter}
+\begin{itemize}
+  \item \textbf{Kernel:} 2D Gaussian: $h(i,j) = \frac{1}{2\pi\sigma^2} e^{-\frac{i^2+j^2}{2\sigma^2}}$
+  \item $i,j$ = offset from centre; $\sigma$ controls filter shape
+  \item Support is infinite; ignore values outside $[-k\sigma, k\sigma]$, e.g. $k=3$ or $4$ (defines window size)
+  \item 2D Gaussian is separable: $h(i,j) = h_x(i) * h_y(j)$, where $h_x(i) = \frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{i^2}{2\sigma^2}}$, $h_y(j) = \frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{j^2}{2\sigma^2}}$
+  \item Bluriness smaller than with moving average filter as we put higher weights on more central pixels
+\end{itemize}
+
+\subsection*{Other filters}
+\begin{itemize}
+  \item \textbf{High-pass filter:} Identity $+$ (Identity $-$ low-pass) $=$ sharpened; highlights high-freq signals. Design 1: $\begin{pmatrix} -1/9 & -1/9 & -1/9 \\ -1/9 & 1.9 & -1/9 \\ -1/9 & -1/9 & -1/9 \end{pmatrix}$
+  \item \textbf{Non-linear filters:} E.g., median filter, good with strong outliers (salt and pepper), use duplicate padding at the borders
+\end{itemize}
+
+\subsection*{Input responses}
+\begin{itemize}
+  \item \textbf{Impulse (discrete):} Kronecker delta $\delta[i] = \begin{cases} 1, & i = 0 \\ 0, & \text{otherwise} \end{cases}$
+  \item \textbf{Time-invariant system:} When we shift the input by time step $k$, the output will also shift by $k$. $g[n] = 10 \cdot f[n]$ is time-invariant, $g[n] = n \cdot f[n]$ is not.
+  \item \textbf{Linear system:} If a filter is a linear system, when we combine two input signals linearly, their outputs will also be combined linearly. $output(\alpha \cdot f_1[n] + \beta \cdot f_2[n]) = \alpha \cdot g_1[n] + \beta \cdot g_2[n]$ is linear.
+  \item \textbf{LTIC system:} For a linear time-invariant system, the impulse response $h$ completely characterises how this system works. Given input $f$ and impulse response $h$, we can derive the output $g$ and define this operation as convolution: $g[n] = f[n] * h[n]$. Examples are moving average and Gaussian filters, well defined, can also be understood as convolution
+\end{itemize}
+
+\subsection*{Convolution}
+\begin{itemize}
+  \item \textbf{Commutativity:} $f[n] * h[n] = h[n] * f[n]$, since $\sum_{m=-\infty}^{\infty} f[m]h[n-m] = \sum_{m=-\infty}^{\infty} f[n-m]h[m]$. Can be calculated by applying the flip-and-shift procedure.
+  \item \textbf{2D Convolution:} $g[m,n] = f[m,n] * h[m,n] = \sum_{i=-\infty}^{\infty}\sum_{j=-\infty}^{\infty} f[i,j]h[m-i,n-j] = \sum_{i=-\infty}^{\infty}\sum_{j=-\infty}^{\infty} f[m-i,n-j]h[i,j]$
+    \item \textbf{Associativity:} $f * (g * h) = (f * g) * h$, i.e., doesn't matter if we do row-by-row or col-by-col. Hence, we have separable filtering, if a big filter is equal to the convolution of two small filters (e.g., moving average): $f * h_{Big} = f * (h_1 * h_2) = (f * h_1) * h_2$. When proving this, start with the "outer" convolution, fine to redefine summation variables.
+\end{itemize}
+
+\subsection*{Mean \& Variance Rules (Tutorial)}
+
+\textbf{Expectation}
+\[
+E[aX+b] = aE[X] + b
+\]
+\[
+E\!\left[\sum_i X_i\right] = \sum_i E[X_i]
+\]
+
+\textbf{Variance}
+\[
+\mathrm{var}(aX+b) = a^2 \mathrm{var}(X)
+\]
+
+\[
+\mathrm{var}\!\left(\sum_i X_i\right) =
+\sum_i \mathrm{var}(X_i)
+\quad (\text{if independent})
+\]
+
+\textbf{Useful identity}
+\[
+\mathrm{var}(X) = E[X^2] - (E[X])^2
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Edge detection
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Edge detection}
+
+
+\begin{itemize}
+  \item \textbf{Types of discontinuities:} Colour, depth, surface normal
+  \item Edges provide important low-level features
+\end{itemize}
+
+
+\subsection*{Derivatives / 1D disc.}
+\begin{itemize}
+
+    \item \textbf{Definition for a continuous function:}
+  \[
+    f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}
+  \]
+    \item \textbf{Definition for a discrete function (finite difference);} finite difference can be implemented using convolution with these kernels $f'[x] = f[x] *h[x]$:
+    \item Forward difference: $f'[x] = f[x+1] - f[x]$ \hfill $h = [1, -1, 0]$
+    \item Backward difference: $f'[x] = f[x] - f[x-1]$ \hfill $h = [0, 1, -1]$
+    \item Central difference: $f'[x] = \dfrac{f[x+1] - f[x-1]}{2}$ \hfill $h = [1, 0, -1]$, need to do 2 x threshold so we can disregard the denominator when doing convolution (flip-and-shift $h$).
+\end{itemize}
+
+\subsection*{Prewitt \& Sobel filters}
+
+\begin{center}
+\begin{tabular}{lcc}
+ & \textbf{x-axis} & \textbf{y-axis} \\[4pt]
+\textbf{Prewitt} &
+$\begin{pmatrix} 1 & 0 & -1 \\ 1 & 0 & -1 \\ 1 & 0 & -1 \end{pmatrix}$ &
+$\begin{pmatrix} 1 & 1 & 1 \\ 0 & 0 & 0 \\ -1 & -1 & -1 \end{pmatrix}$ \\[14pt]
+\textbf{Sobel} &
+$\begin{pmatrix} 1 & 0 & -1 \\ 2 & 0 & -2 \\ 1 & 0 & -1 \end{pmatrix}$ &
+$\begin{pmatrix} 1 & 2 & 1 \\ 0 & 0 & 0 \\ -1 & -2 & -1 \end{pmatrix}$ \\
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+    \item Similar to kernels for 1D data. Both are \textbf{separable filters} = moving average $*$ finite difference.
+  \item Prewitt $=$ uniform averaging $\otimes$ finite difference
+  \item Sobel $=$ weighted averaging $\otimes$ finite difference (centre weighted, less noise-sensitive)
+  \item Two Sobel outputs per pixel (x and y); together they form the gradient (a vector):
+  \[
+    \nabla f = \begin{bmatrix} \partial f/\partial x \\ \partial f/\partial y \end{bmatrix} = \begin{bmatrix} g_x \\ g_y \end{bmatrix}, \quad g_x = f * h_x, \quad g_y = f * h_y
+  \]
+  \item \textbf{Magnitude} (edge intensity): $g = \sqrt{g_x^2 + g_y^2}$
+  \item \textbf{Orientation} (edge angle): $\theta = \arctan(g_y / g_x)$
+  \item \textbf{Smoothing}: Derivatives are sensitive to noise — the smoothing kernel in Prewitt/Sobel helps suppress it.
+  \item Alternative: apply a 1D Gaussian kernel to smooth the signal \textit{before} computing derivatives (same as seen before, but with i = x or j = y).
+\end{itemize}
+
+
+\subsection*{Canny edge detection}
+\begin{itemize}
+  \item \textbf{Canny edge detection 2D}: 1) Gaussian 2D smoothing 2) derivatives along x and y (Prewitt/Sobel), calculate magnitudde \& orientation 3) NMS 4) Hysterisis thresholding
+    \item \textbf{NMS}: Move along gradient direction and compare magnitudes:
+      \[
+    M(x,y) = \begin{cases} M(x,y), & \text{if local maximum} \\ 0, & \text{otherwise} \end{cases}
+  \]
+   \item \textit{Simple thresholding}: $\text{binary}(x,y) = \begin{cases} 1, & \text{if } I(x,y) \geq t \\ 0, & \text{otherwise} \end{cases}$
+    \item \textit{Hysteresis thresholding} (Canny): two thresholds $t_{low}$, $t_{high}$ — pixels $\geq t_{high}$ accepted, $< t_{low}$ rejected; pixels in between accepted only if connected to an edge pixel (checked iteratively).
+    \item \textbf{Effect of $\sigma$}: large $\sigma$ detects large-scale edges (smooths fine details); small $\sigma$ detects fine features (but at the expense of noise sensitivity).
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Interest point detection
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Interest point detection}
+
+
+\begin{itemize}
+  \item Interest points have important low-level features, i.e., local image substructure is rich
+  \item Interest point detection is often a pre-requisite for other tasks (image analysis, matching, stitching etc.)
+  \item For edge detection, just looked at magnitude of image gradients at each pixel. Not enough to distinguish corners from edges though.
+    \item Use sliding window, if change in both x and y directions, we have a corner. If only along one, we have an edge.
+
+\end{itemize}
+
+\subsection*{Harris (corner) detector}
+\begin{itemize}
+  \item 
+  \[
+    E(u,v) = \sum_{(x,y)\in W} w(x,y)\,[I(x+u,\, y+v) - I(x,y)]^2
+  \]
+  where $w(x,y)$ is the window function — either uniform ($w=1$) or Gaussian (centre-weighted).
+  \item Using first-order Taylor expansion $I(x+u,y+v) \approx I(x,y) + uI_x + vI_y$, the SSD simplifies to:
+  \[
+    E(u,v) \approx [u,v]\; M \begin{bmatrix}u\\v\end{bmatrix}, \qquad M = \sum_{(x,y)\in W} w(x,y)\begin{bmatrix}I_x^2 & I_xI_y \\ I_xI_y & I_y^2\end{bmatrix}
+  \]
+  where $M$ is the $2\times2$ structure matrix storing info about local derivatives.
+  \item $M$ is a real symmetric matrix, so it can be eigen-decomposed: $M = P\Lambda P^T$, where columns of $P$ are orthogonal eigenvectors and $\Lambda = \begin{bmatrix}\lambda_1 & 0 \\ 0 & \lambda_2\end{bmatrix}$. Interpretation: One large eigenvalue $\Rightarrow$ edge. Both large $\Rightarrow$ corner.
+\item Corner response $R$ (computed directly from $M$ via $\det(M)=\lambda_1\lambda_2$ (product of diagonal) and $\mathrm{tr}(M)=\lambda_1+\lambda_2$ (sum of diagonal), no eigen-decomposition needed if $M$ is given.
+
+\textit{Proof:} Decompose $M = P\Lambda P^T$ where $\Lambda = \mathrm{diag}(\lambda_1, \lambda_2)$ and $P$ is orthogonal ($PP^T = I$). Then:
+\[
+\det(M) = \det(P\Lambda P^T) = \det(PP^T)\det(\Lambda) = \det(\Lambda) = \lambda_1\lambda_2
+\]
+\[
+\mathrm{tr}(M) = \mathrm{tr}(P\Lambda P^T) = \mathrm{tr}(P^T P \Lambda) = \mathrm{tr}(\Lambda) = \lambda_1 + \lambda_2
+\]
+where the trace step uses $\mathrm{tr}(AB) = \mathrm{tr}(BA)$.
+\item \textbf{Harris Detector Matrix \& Eigenvalues.} At each pixel, compute
+\[
+M = \sum_{x,y} w(x,y) \begin{bmatrix} I_x^2 & I_xI_y \\ I_xI_y & I_y^2 \end{bmatrix}
+\]
+\textbf{Eigenvalues} via characteristic equation $|M - \lambda I| = 0$. For a $2\times2$ matrix:
+\[
+|A| = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc
+\]
+Eigenvalues satisfy $M\mathbf{u} = \lambda\mathbf{u}$, i.e.\ $(M-\lambda I)\mathbf{u}=\mathbf{0}$.
+    \item Harris \& Stephens (1988): $R = \lambda_1\lambda_2 - k(\lambda_1+\lambda_2)^2 = \det(M) - k\cdot\mathrm{tr}(M)^2$, \quad $k\approx0.05$
+    \item Kanade \& Tomasi (1994): $R = \min(\lambda_1, \lambda_2)$
+    \item Noble (1998): $R = \dfrac{\lambda_1\lambda_2}{\lambda_1+\lambda_2+\epsilon} = \dfrac{\det(M)}{\mathrm{tr}(M)+\epsilon}$
+    \item Full algorithm: Compute x and y derivatives (Sobel), compute Matrix $M$ at each pixel, calculate $R$, detect points above threshold, can add NMS
+    \item \textbf{Rotation but NOT scale invariant}: If a corner is rotated, you can still get the same change of intensities when you shift the window along a rotated direction. Not true for scale though.
+
+\end{itemize}
+
+\subsection*{Scale invariance for Harris}
+\begin{itemize}
+  \item The scale-invariant detectors follow similar procedures: 1) Calculate the detector response across scales 2) Make sure the responses are comparable across scales 3) Find local extrema both across scale and across space.
+  \item Apply Harris detector at multiple scales and find the cornerness response at the most suitable scale
+  \item \textbf{Derivatives at different scales}: if $f(x) = g(sx)$, then $f'(x) = s\cdot g'(sx)$, i.e.\ same shape but magnitude scales by $s$.
+  \item \textbf{Scale-adapted Harris}: normalise by $\sigma^2$ to make responses comparable across scales:
+  \[
+    M = \sum_{x,y} w(x,y)\,\sigma^2 \begin{bmatrix} I_x^2(\sigma) & I_x(\sigma)I_y(\sigma) \\ I_x(\sigma)I_y(\sigma) & I_y^2(\sigma) \end{bmatrix}
+  \]
+\end{itemize}
+
+  \subsection*{LoG}
+\begin{itemize}
+    \item Second derivative (discrete): $f''(x) = f(x+\Delta x) - 2f(x) + f(x-\Delta x)$ \hfill kernel: $[1, -2, 1]$
+  \item Laplacian = sum of second derivatives in 2D. Sensitive to noise, so do Gaussian smoothing first:
+  \[
+    \Delta f = \nabla^2 f = \frac{\partial^2 f}{\partial x^2} + \frac{\partial^2 f}{\partial y^2}
+    \quad \Rightarrow \quad
+    \begin{pmatrix}0&1&0\\1&-4&1\\0&1&0\end{pmatrix}
+  \]
+    \item Using the differentiation property of convolution ($\frac{d^2}{dx^2}(f*h) = f * \frac{d^2h}{dx^2}$), the Laplacian of a smoothed image is:
+  \[
+    \Delta(f * h) = \frac{\partial^2(f*h)}{\partial x^2} + \frac{\partial^2(f*h)}{\partial y^2} = f * \left(\frac{\partial^2 h}{\partial x^2} + \frac{\partial^2 h}{\partial y^2}\right)
+  \]
+\item For the 2D Gaussian $h(x,y)$, the (normalised across scale $\sigma$) LoG kernel is:
+  \[
+    \sigma^2\left(\frac{\partial^2 h}{\partial x^2} + \frac{\partial^2 h}{\partial y^2}\right) = -(\sigma^2)\cdot\frac{1}{\pi\sigma^4}\left(1 - \frac{x^2+y^2}{2\sigma^2}\right)e^{-\frac{x^2+y^2}{2\sigma^2}}
+  \]
+  \item Key insight: it is easier to differentiate the Gaussian kernel analytically and then convolve, rather than the other way around.
+  
+\end{itemize}
+
+  \subsection*{DoG}
+\begin{itemize}
+  \item $DoG(x,y,\sigma) = I * G(k\sigma) - I * G(\sigma)$ — difference between two Gaussian-smoothed images at different scales; Lowe suggests $k = \sqrt{2}$.
+  \item DoG is a good approximation to the normalised LoG (Lowe's paper):
+  \[
+    DoG(x,y,\sigma) \approx (k-1)\,\sigma^2 \nabla^2 G(x,y,\sigma)
+  \]
+  \item \textbf{DoG as approximation to scale-normalised LoG:}
+\[
+DoG(x,y,\sigma)=G(x,y,k\sigma)-G(x,y,\sigma)
+\]
+Using finite difference in scale:
+\[
+\frac{\partial G}{\partial \sigma}
+\approx
+\frac{G(x,y,k\sigma)-G(x,y,\sigma)}{k\sigma-\sigma}
+=
+\frac{DoG(x,y,\sigma)}{(k-1)\sigma}
+\]
+From heat diffusion:
+\[
+\frac{\partial G}{\partial \sigma}=\sigma \nabla^2 G
+\]
+Hence
+\[
+\frac{DoG(x,y,\sigma)}{(k-1)\sigma}\approx \sigma \nabla^2 G
+\]
+so
+\[
+DoG(x,y,\sigma)\approx (k-1)\sigma^2 \nabla^2 G(x,y,\sigma)
+\]
+(valid for small scale step, i.e.\ $k \approx 1$).
+\end{itemize}
+
+\subsection*{Least Squares / Matrix Derivatives (Tutorial)}
+\begin{itemize}
+  \item \textbf{Transpose rules:}
+  \[
+  (A-B)^T = A^T - B^T, \qquad (AB)^T = B^T A^T
+  \]
+  \item \textbf{Scalar transpose identity:} if $s$ is scalar, then $s^T=s$. Hence
+  \[
+  Y^T X\beta = (Y^T X\beta)^T = \beta^T X^T Y
+  \]
+  \item \textbf{Derivative rules:}
+  \[
+  \frac{\partial}{\partial x}(c^T x) = c
+  \]
+  where $c$ does not depend on $x$ (linear term). If $A$ is symmetric ($A^T=A$), then
+  \[
+  \frac{\partial}{\partial \beta}(\beta^T A \beta)=2A\beta
+  \]
+  \item \textbf{Symmetry:}
+  \[
+  (X^T X)^T = X^T X
+  \]
+  so $X^T X$ is symmetric.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Feature description
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Feature description}
+
+
+\begin{itemize}
+  \item How to do image matching after interest points are detected.
+  \item \textbf{Pixel intensities}: Sensitive to absolute intensity value and not very discriminative (0-255 only).
+    \item \textbf{Patch intensities}: I.e., 3x3 around center. Good if images of similar intensities and roughly aligned, but generally sensitive to abs intensity and rotation.
+  \item \textbf{Gradient orientation}: Robust to intensity changes, but not rotation.
+    \item \textbf{Histogram}: Robust to rotation, scaling, but not intensity changes
+
+\end{itemize}
+
+\subsection*{SIFT}
+\begin{itemize}
+  \item Leverage gradient orientation (robust to changes in intensity) and histogram (robust to roatation and scaling
+  \item \textbf{SIFT algorithm}: 1) Detection of scale-space extrema (DoG with different scales $\sqrt{2} \cdot \sigma$) 2) keypoint localisation 3) orientation assignment 4) keypoint descriptor
+    \item \textbf{Keypoint Localisation.} DoG response $D(\mathbf{x})$, $\mathbf{x}=(x,y,\sigma)^T$. Taylor expansion (omitting higher-order terms):
+  \[
+    D(\mathbf{x}+\Delta\mathbf{x}) \approx D(\mathbf{x}) + \frac{\partial D^T}{\partial \mathbf{x}}\Delta\mathbf{x} + \frac{1}{2}\Delta\mathbf{x}^T\frac{\partial^2 D}{\partial \mathbf{x}^2}\Delta\mathbf{x}
+  \]
+  First derivatives estimated via finite difference, e.g.\ $\frac{\partial D}{\partial x} = \frac{D(x+1,y,\sigma)-D(x-1,y,\sigma)}{2}$; second derivatives (Hessian) similarly. Setting $\frac{\partial D(\mathbf{x}+\Delta\mathbf{x})}{\partial \Delta\mathbf{x}} = \frac{\partial D}{\partial \mathbf{x}} + \frac{\partial^2 D}{\partial \mathbf{x}^2}\Delta\mathbf{x} = 0$ (to find the optimal $x'$ gives refined offset:
+  \[
+    \Delta\mathbf{x} = -\left(\frac{\partial^2 D}{\partial \mathbf{x}^2}\right)^{-1}\frac{\partial D}{\partial \mathbf{x}}
+  \]
+  Refined estimate $\mathbf{x} + \Delta\mathbf{x}$ gives \textbf{sub-pixel} location and scale between $\sigma, \sqrt{2}\sigma, 2\sigma, 2\sqrt{2}\sigma, 4\sigma, \ldots$
+  \item \textbf{Local image descriptor}: 16 subregions of 16 pixels, histogram of 45 degrees for each gradient with orientation deciding bucket and magnitude the increment size.
+    \item \textbf{SIFT descriptor}: For each of the 16 regions, have 8 buckets, so we have a vector with 128 elements to describe each keypoint. Robust to change in intensity
+    \item \textbf{Rotation invariance}: Gradient orientations of neighbouring pixels vote for dominant orientation (36 bins of 10 degrees). Draw points relative to this. When calculating SIFT features, adjust gradient orientation of each point $\varphi$ with dominant orientation $\theta$: $\varphi - \theta$
+    \item \textbf{Scale invariance}: Make size of sampled region proportional to the scale of the keypoint $\sigma$ (already known from keypoint detection step).
+    \item \textbf{Robustness of SIFT}: Due to sampling window proportional to scale, consideration of dominant orientation, use of gradient orientations for feature description, and use of histograms.
+    \item \textbf{Image Alignment} Matched (with Euclidian distance, so not exact matches) keypoints $(x,y)\leftrightarrow(u,v)$ related by affine transform:
+\[
+\begin{bmatrix}u\\v\end{bmatrix} = \begin{bmatrix}m_1 & m_2\\m_3 & m_4\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix} + \begin{bmatrix}t_x\\t_y\end{bmatrix}
+\]
+Stacking $N$ keypoint pairs gives linear system $Am = b$ (6 unknowns: rotation/scale ($m$) + translation ($t$). (+1 rotation theta, +1 isotropic scale, +1 anisotropic, +1 shear). A (m x n), m (n x 1), b(m x 1). Least-squares solution via Moore-Penrose inverse:
+\[
+m = (A^TA)^{-1}A^Tb \quad \text{minimises } \|Am-b\|^2
+\]
+Squared vector norm:
+\[
+\|x\|^2 = x^T x
+\]
+
+Least squares residual $r = b - Ax$:
+\[
+\|Am-b\|^2 = (b-Am)^T(b-Am)
+\]
+\item \textbf{RANSAC} (handles outlier mismatches in $Am=b$): repeatedly 1) sample random keypoint pairs, 2) fit model, 3) count inliers, 4) terminate when enough inliers found or max iterations reached.
+
+\end{itemize}
+
+\subsection*{Derivative rules (Tutorial)}
+\begin{itemize}
+  \item $(fg)' = f'g + fg'$
+  \item $(f\circ g)'(x) = f'(g(x))g'(x)$
+  \item $\dfrac{d}{dx}e^{u(x)} = e^{u(x)}u'(x)$
+  \item $\dfrac{d}{dx}x^n = nx^{n-1}$, \quad $\dfrac{d}{dx}x^{-2}=-2x^{-3}$
+  \item For $e^{-a/(2\sigma^2)}$: let $u(\sigma)=-a/(2\sigma^2)$, then
+  \[
+  \frac{d}{d\sigma}e^{u(\sigma)}=e^{u(\sigma)}u'(\sigma)
+  \]
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Image classification
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Image classification}
+
+
+\begin{itemize}
+  \item \textbf{kNN}: Uses Euclidian distance. No training, simple but effective, multi-class classification. But storage and search is expensive. Rather want slow training, quick inference.
+
+\end{itemize}
+
+\subsection*{HoG}
+\begin{itemize}
+  \item Like SIFT but applied \textbf{densely} over a regular grid (no keypoints, no scale/rotation invariance), used for detection not matching.
+  \item Divide image into equally spaced cells. Each cell contains 8 x 8 pixels. 4 cells form a block.
+  \item \textbf{Block normalisation.} Each block descriptor $v$ (concatenation of 4 histograms) is normalised for illumination invariance. There is overlap of blocks:
+\[
+v_{\text{norm}} = \frac{v}{\sqrt{\|v\|_2^2 + \epsilon^2}}
+\]
+where $\epsilon$ is a small constant to avoid division by zero.
+
+\end{itemize}
+
+\subsection*{SVM}
+\begin{itemize}
+  \item \textbf{Linear Classifier}: Simply a line which separates two classes. Decision boundary $\mathbf{w} \cdot \mathbf{x} + b = 0$ (where $\mathbf{w}$ is the normal/weights, $\mathbf{x}$ is the feature vector, $b$ is the bias). Only need to store w and b, so storage and inference cheaper than kNN. Classification rule:
+\[
+c = \begin{cases} +1 & \text{if } \mathbf{w} \cdot \mathbf{x} + b \geq 0 \\ -1 & \text{otherwise} \end{cases}
+\]
+\item \textbf{Maximum Margin (SVM).} Margin between planes $\mathbf{w}\cdot\mathbf{x}+b=1$ and $\mathbf{w}\cdot\mathbf{x}+b=-1$ is $m = \frac{2}{\|\mathbf{w}\|}$. \textit{Proof:} Take $\mathbf{x}_1$ on the $-1$ plane and $\mathbf{x}_2 = \mathbf{x}_1 + m\mathbf{n}$ on the $+1$ plane. Substituting into $\mathbf{w}\cdot\mathbf{x}_2+b=1$:
+\[
+\underbrace{\mathbf{w}\cdot\mathbf{x}_1+b}_{=-1} + m\mathbf{w}\cdot\mathbf{n} = 1 \implies m\mathbf{w}\cdot\mathbf{n} = 2
+\]
+Since $\mathbf{n} = \frac{\mathbf{w}}{\|\mathbf{w}\|}$ and $\mathbf{w}\cdot\mathbf{w}=\|\mathbf{w}\|^2$:
+\[
+m\frac{\|\mathbf{w}\|^2}{\|\mathbf{w}\|} = 2 \implies \boxed{m = \frac{2}{\|\mathbf{w}\|}}
+\]
+    \item \textbf{One-vs-rest:} Train $K$ classifiers ($f_k(\mathbf{x}) = \mathbf{w}_k \cdot \mathbf{x} + b_k$), each separating class $k$ from all others. Predict $c = \operatorname*{argmax}_{k=1,\dots,K} f_k(\mathbf{x})$. 1'000 classifiers.
+    \item \textbf{One-vs-one:} Train $\frac{K(K-1)}{2}$ classifiers between every pair of classes. At test time, majority vote determines the class.
+
+\end{itemize}
+
+\subsection*{Neural Networks}
+\begin{itemize}
+
+\item \textbf{Single Neuron.} Output $y = f\!\left(\sum_{i=1}^{n} w_i x_i + b\right)$ where $f$ is an activation function, e.g., sigmoid
+
+\end{itemize}
+
+\subsection*{Loss functions}
+\begin{itemize}
+  \item \textbf{MSE} (regression, continuous $y$): $J(W,b) = \frac{1}{M}\sum_{m=1}^{M} \frac{1}{2}\|a_m - y_m\|^2$
+
+  \item \textbf{Cross-entropy} (classification): $H(p,q) = -\sum_i p_i \log(q_i)$, where $p$ is ground truth, $q$ is estimated probability.
+    \item \textbf{Binary:} $p=[y,1-y]$, $q=[f(z),1-f(z)]$ $\Rightarrow$ $H = -[y\log(f(z)) + (1-y)\log(1-f(z))]$
+\item \textbf{Multi-class:} $p=[y_1,\ldots,y_K]$ one-hot, $q=[f(z_1),\ldots,f(z_K)]$ 
+(last layer outputs) $\Rightarrow$ $J(W,b;x,y) = -\sum_{i=1}^{K} y_i \log(f(z_i))$\\
+Since $p$ is one-hot (only $p_k=1$), this simplifies to $-\log q_k = -\log\frac{e^{z_k}}{\sum_j e^{z_j}}$
+
+    \item \textbf{Sigmoid} (binary): $f(z) = \frac{1}{1+e^{-z}} = \frac{e^z}{e^z+e^0}$
+    \item \textbf{Softmax} (multi-class): $f(z_i) = \frac{e^{z_i}}{\sum_{k=1}^{K} e^{z_k}}$ — generalises sigmoid to $K$ classes.
+\end{itemize}
+
+\subsection*{NN Limitations \& improvements}
+\begin{itemize}
+    \item  \textbf{Data Augmentation.} Apply affine transformations (translation, scaling, squeezing, shearing) to existing training samples to artificially increase dataset size and improve generalisation.
+    \item Many parameters needed because a 2D image is
+considered as a flattened vector, without considering its 2D nature
+    \item If we could develop an appropriate operator for 2D images, we may be able to have a more efficient neural network $\rightarrow$ CNNs
+
+\end{itemize}
+
+\subsection*{CNNs}
+\begin{itemize}
+    \item \textbf{Convolutional Layer.} Kernel $W$ has 4 dimensions ($d$=output depth, $i$=kernel width, $j$=kernel height, $k$=input depth):
+\[
+a_d = f\!\left(\sum_{ijk} W_{dijk}\, x_{ijk} + b_d\right)
+\]
+Output feature map has 3 dimensions: output depth $D$ $\times$ width $X$ $\times$ height $Y$.
+\item \textbf{Padding}: Affects output size, zero, replicate, same output as input with padding
+\item \textbf{Stride}: Downsamples image, Output = X/s, Y/s
+\item \textbf{Dilation}: Increases receptive field, but not parameters, output = input
+\item \textbf{Pooling layer}: Max pooling, makes feature maps or representations smaller, similar to image downsampling as after pooling, neurons in next layer can see larger region of the image. Output = X/s, Y/s
+\item \textbf{Why suddenly popular?}: Hardware, datasets, algorithm (ReLU optimisation, network architectures)
+\item \textbf{SGD.} Rather than computing gradients over the full dataset, randomly sample a batch and update:
+\[
+W = W - \alpha \frac{\partial L_B}{\partial W}, \qquad b = b - \alpha \frac{\partial L_B}{\partial b}
+\]
+Reduces computational cost per step significantly.
+
+\end{itemize}
+
+\subsection*{CNN Table Formulas (Tutorial)}
+\begin{itemize}
+
+\item \textbf{Feature Map} (conv/pool):
+\[ \text{out} = \left\lfloor \frac{\text{in} - k + 2p}{s} \right\rfloor + 1, \quad \text{depth} = \#\text{filters} \]
+
+\item \textbf{Dilated Conv} (rate $d$, effective kernel $(k-1)d+1$):
+\[ \text{out} = \left\lfloor \frac{\text{in} - (k-1)d - 1 + 2p}{s} \right\rfloor + 1 \]
+
+\item \textbf{Data Size} (float32) - $C =$ \# filters prev layer:
+\[ \text{KB} = \frac{H \times W \times C \times 4}{1024} \]
+
+\item \textbf{Receptive Field} (cumulative, $J_\ell = \prod_{i=1}^{\ell} s_i$):
+\[ r_0 = 1, \qquad r_\ell = r_{\ell-1} + (k_\ell - 1)\cdot J_{\ell-1} \]
+
+\item \textbf{Parameters} (conv layer, with bias):
+\[ \text{params} = (k_H \cdot k_W \cdot C_{\text{in}} + 1)\times C_{\text{out}} \]
+
+\end{itemize}
+
+\subsection*{Optimisation:}
+\begin{itemize}
+\item \textbf{Exploding gradient} — gradient grows very large, preventing convergence
+\item \textbf{Vanishing gradient} — gradient shrinks to near zero, preventing weights from updating. Problem for sigmoid if it saturates at 0 or 1.
+\item \textbf{ReLU} — gradient shrinks to near zero, preventing weights from updating. Problem for sigmoid if it saturates at 0 or 1.
+\item \textbf{ReLU (Rectified Linear Unit)} — $f(z) = \begin{cases} 0, & z < 0 \\ z, & z \geq 0 \end{cases}$, with subgradient $f'(z) = \begin{cases} 0, & z < 0 \\ 1, & z \geq 0 \end{cases}$. Gradient does \textit{not} vanish when $z$ is large. Outperforms sigmoid in deep networks and is widely used.
+\item \textbf{Leaky ReLU} — $f(z) = \begin{cases} 0.01z, & z < 0 \\ z, & z \geq 0 \end{cases}$. Allows a small gradient when $z < 0$, addressing the vanishing gradient problem.
+\item \textbf{Parametric ReLU (PReLU)} — similar to Leaky ReLU but the slope $a$ for $z < 0$ is learned during training: $f(z) = \begin{cases} az, & z < 0 \\ z, & z \geq 0 \end{cases}$
+\item \textbf{GELU (Gaussian Error Linear Unit)} — used in GPT models (Hendrycks et al.\ 2016): $f(x) = x \cdot P(X \leq x)$ where $X \sim \mathcal{N}(0,1)$, i.e.:
+  \[
+    f(x) = x \cdot \frac{1}{2}\!\left[1 + \mathrm{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right]
+  \]
+  \textit{non-zero, non-constant} output for $x < 0$ (slightly negative), is smooth and non-linear everywhere (curvature at all points) so can model more complex functions than ReLU.
+
+\item \textbf{Exponential Linear Unit (ELU)} — $f(z) = \begin{cases} a(e^z - 1), & z < 0 \\ z, & z \geq 0 \end{cases}$. All three variants address the vanishing gradient problem. Nowadays, simple or Leaky ReLU are most commonly used.
+\item \textbf{LeNet-5} — 7 layers (not counting input): conv (C), pooling/subsampling (S), and fully connected (F) layers. 5 trainable layers. Input 32$\times$32 $\to$ C1 $\to$ S2 $\to$ C3 $\to$ S4 $\to$ C5 $\to$ F6 $\to$ Output (10 classes).
+\item \textbf{AlexNet} — similar architecture to LeNet but deeper: 8 weight layers (5 Conv + 3 FC). Used ReLU (replacing sigmoid), data augmentation (random crops, flips, RGB perturbation), and multi-GPU training. First neural network to win the ImageNet classification challenge; sparked research into deeper networks and novel architectures.
+
+
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Image segmentation
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Image Segmentation}
+
+
+\subsection*{Unsupervised}
+\begin{itemize}
+
+\item No training data needed, easy and fast to implement
+\item \textbf{Thresholding} — simplest segmentation method; converts grayscale image to binary map: $f(x) = \begin{cases} 1, & \text{if } I(x) \geq \text{threshold} \\ 0, & \text{otherwise} \end{cases}$
+\item \textbf{K-means clustering} — each cluster $k$ represented by its centre $\mu_k$; each point assigned to nearest centre. Minimises intra-class variance: $\min \sum_{k=1}^{K} \sum_{x \in C_k} (x - \mu_k)^2$. Re-formulated with membership indicator $\delta_{x,k} \in \{0,1\}$: $\min \sum_{k=1}^{K} \sum_{x} \delta_{x,k}(x-\mu_k)^2$. Two unknowns ($\delta_{x,k}$ and $\mu_k$) create a chicken-and-egg problem — solved by alternating optimisation (fix one, solve the other). Features $x$ can be intensity, colour, position, etc.; becomes a feature vector for multi-dimensional cases.
+\item \textbf{Gaussian Mixture Model (GMM)} — soft assignment; assumes a Gaussian distribution per cluster. Probability that $x_j$ belongs to cluster $k$:
+\[P(y_j = k \mid x_j, \pi_k, \mu_k, \sigma_k) = \pi_k \cdot \frac{1}{\sqrt{2\pi}\sigma_k} \exp\!\left(-\frac{(x_j - \mu_k)^2}{2\sigma_k^2}\right)\]
+where $\pi_k$ = proportion, $\mu_k$ = mean, $\sigma_k$ = std dev of cluster $k$. Another chicken-and-egg problem — solved iteratively (EM algorithm):
+\begin{enumerate}
+    \item Initialise $\pi_k, \mu_k, \sigma_k$ for $k = 1,\dots,K$
+    \item \textbf{E-step}: compute membership $P(y_j = k \mid x_j, \pi_k, \mu_k, \sigma_k)$ for all $j$
+    \item \textbf{M-step}: update parameters:
+    $\pi_k = \frac{\sum_j P(y_j=k)}{N}$, \quad
+    $\mu_k = \frac{\sum_j P(y_j=k)\cdot x_j}{\sum_j P(y_j=k)}$, \quad
+    $\sigma_k^2 = \frac{\sum_j P(y_j=k)\cdot(x_j-\mu_k)^2}{\sum_j P(y_j=k)}$
+    \item Repeat until parameter change is trivial or max iterations reached
+\end{enumerate}
+Final segmentation assigns each pixel to $c = \operatorname{argmax}_c\, P(y_j = c \mid x_j, \pi, \mu, \sigma)$.
+
+\end{itemize}
+
+\subsection*{Supervised $\rightarrow$ CNNs}
+\begin{itemize}
+
+\item Training data IS needed.
+\item Semantic segmentation can be considered as pixel-wise classification.
+\item We train neural networks with supervisions (image + annotated segmentation map).
+\item \textbf{Fully Convolutional Network (FCN)} — converts a classification CNN (e.g.\ AlexNet) into a segmentation network by: (1) removing FC layers, (2) adding convolutional + transposed convolutional layers. Each pixel in the final 13$\times$13 feature map encodes a 16$\times$16 region of the 224$\times$224 input. The pixel-wise probability map is then upsampled back to the original image size via transposed convolution.
+    \item \textbf{Downsampling}: strided convolution or pooling
+    \item \textbf{Upsampling}: transposed convolution
+\item Training: segmentation is a pixel-wise classification problem — each pixel is assigned a class label.
+
+\end{itemize}
+
+\subsection*{Advanced segmentation}
+\begin{itemize}
+  \item \textbf{Local vs Global}: Early CNN layers extract local features (edges, intensities); deep layers extract global features (context). Need both to delineate boundaries accurately.
+  \item \textbf{ASPP} — parallel 3$\times$3 convs with different dilation rates (6, 12, 18) + 1$\times$1 conv + image pooling; same stride, different receptive fields. Concat $\rightarrow$ 1$\times$1 conv $\rightarrow$ aggregated feature map.
+  \item \textbf{DeepLabv3+} — encoder (backbone + ASPP) gives global features; skip connection from early encoder gives local features; decoder concatenates both and upsamples $4\times$.
+  \item \textbf{U-Net} — encoder downsamples to small feature vector; decoder upsamples back. Skip connections concatenate local encoder features at each level into decoder, preserving spatial detail.
+  \item \textbf{HRNet} — maintains four resolution levels (L1 local $\to$ L4 global) in parallel; levels repeatedly exchange information. More complex but richer representations.
+  \item \textbf{UNETR} — replaces CNN encoder with Transformer: patches $\to$ linear projection $\to$ transformer. Intermediate representations ($z_3, z_6, z_9, z_{12}$) used as skip connections into CNN decoder. Transformer captures global context, CNN recovers local detail.
+  \item \textbf{Semantic} segmentation: class label per pixel, no instance distinction. \textbf{Instance} segmentation: detects each object instance separately (\textit{things} only). \textbf{Panoptic}: unifies both — instances for \textit{things} + semantic labels for uncountable \textit{stuff} (sky, road).
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Object detection
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Object Detection}
+
+\begin{itemize}
+  \item \textbf{Two tasks per location}: (1) classification (is there an object?) and (2) localisation (predict bounding box $(x,y,w,h)$). Performed on the CNN feature map (e.g.\ AlexNet's 13$\times$13 map, downsampled $16\times$ from 224$\times$224; each pixel encodes a 16$\times$16 region).
+  \item \textbf{Faster R-CNN} — two-stage detector: Stage 1: Region Proposal Network (RPN); Stage 2: detection network.
+  \item \textbf{Stage 1 (RPN)}: slide a 3$\times$3 window over the feature map; at each location perform binary classification (0 = not interesting, 1 = interesting) and predict bounding box. Loss over $n_{\text{anchor}}$ anchors:
+  \[
+    L(p,t) = \sum_{i=1}^{n_{\text{anchor}}} L_{\text{cls}}(p_i, p_i^*) + \lambda \sum_{i=1}^{n_{\text{anchor}}} p_i^* \cdot L_{\text{loc}}(t_i, t_i^*)
+  \]
+  where $p_i$ = predicted score, $p_i^*$ = ground truth binary label, $t_i$ = predicted box $(x,y,w,h)$, $t_i^*$ = ground truth box. Localisation loss only applied when object present ($p_i^*=1$). RPN tells us \textit{whether} and \textit{roughly where} — but not \textit{what} the object is.
+  \item \textbf{Stage 2 (Detection Network)}: Each ROI may have different sizes. An \textbf{ROI pooling layer} normalises features within each ROI to a fixed size (e.g.\ always $7\times7$ via linear interpolation, regardless of whether the input region is $13\times13$, $9\times9$, etc.) and provides them to the multi-class classifier.
+  \item \textbf{Stage 2 Loss} (multi-class, similar structure to Stage 1):
+  \[
+    L(p,t) = L_{\text{cls}}(p,y) + \lambda \cdot \mathbf{1}_{y\geq1}\,L_{\text{loc}}(t,t^*)
+  \]
+  where $y$ is the ground truth \textit{multi-class} label (vs.\ binary in Stage 1), and localisation loss is only applied when an object is present ($y\geq1$).
+  \item \textbf{Two-stage vs One-stage}: Stage 1 already performs both classification and localisation $\Rightarrow$ can skip Stage 2. \textbf{One-stage detectors} (e.g.\ YOLO, SSD) perform detection in a single pass — faster but generally less accurate.
+  \item \textbf{SSD Loss} (one-stage, $N$ default boxes):
+  \[
+    L(p,t) = \sum_{i=1}^{N} L_{\text{cls}}(c_i, x_i) + \alpha \sum_{i=1}^{N} x_i \cdot L_{\text{loc}}(l_i, g_i)
+  \]
+  where $c_i$ = predicted multi-class scores, $x_i$ = ground truth class, $l_i$ = predicted box, $g_i$ = ground truth box. Localisation loss only applied when object present ($x_i=1$). Key difference from Faster R-CNN Stage 1: $p_i^*$ is \textit{binary}, $x_i$ is \textit{multi-class}.
+    \item \textbf{One- vs two-stage}: Trade-off between accuracy and speed
+\item \textbf{Precision/Recall}: $P = \frac{TP}{TP+FP}$, $R = \frac{TP}{TP+FN}$
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Network Architecture
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Network Architecture}
+
+\begin{itemize}
+  \item \textbf{VGG} uses 3×3 kernels only; stacking three 3×3 $\equiv$ 7×7 but with fewer params (27 vs 49). Deeper and more non-linearity.
+  \item \textbf{ResNet} introduces \textbf{residual (skip) connections} to ease training of very deep networks. A residual block learns
+\[
+x_{l+1} = x_l + F(x_l, W_l)
+\]
+so layers learn a \textbf{residual mapping} $F(x)$ instead of the full mapping $H(x)$.  
+Backpropagation:
+\[
+\frac{\partial E}{\partial x_l}
+=
+\frac{\partial E}{\partial x_{l+1}}
+\frac{\partial x_{l+1}}{\partial x_{l}}
+=
+\frac{\partial E}{\partial x_{l+1}}
+\left(1 + \frac{\partial F(x_l,W_l)}{\partial x_l}\right)
+\]
+The identity shortcut allows gradients to flow directly, mitigating the \textbf{vanishing gradient / degradation problem}. If extra layers are not useful, the network can learn $F(x)\approx0$, making the block behave like an \textbf{identity mapping}.
+\item \textbf{Self-Attention (Transformer)}  
+Each token embedding $x_i$ is projected to
+\[
+q_i = W^Q x_i,\quad k_i = W^K x_i,\quad v_i = W^V x_i
+\]
+Query $Q$ asks what information a token needs, Key $K$ describes what information each token contains, Value $V$ is the information passed if attended to.  
+Attention weights are computed via scaled dot-product:
+\[
+\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\]
+Each token becomes a \textbf{weighted sum of value vectors} of all tokens.
+
+\item \textbf{Multi-Head Attention}  
+Multiple attention heads learn different relationships:
+\[
+\text{MultiHead}(Q,K,V)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W^O
+\]
+\[
+\text{head}_i=\text{Attention}(QW_i^Q,KW_i^K,VW_i^V)
+\]
+Each head has separate projections and can focus on different dependencies.
+
+\item \textbf{[CLS] / Global Token}  
+An extra token $x_0$ is added whose representation aggregates information from all tokens through attention and is used as the \textbf{global representation} (e.g., for classification).
+
+\item \textbf{Transformer Block}  
+Core components:  
+\[
+\text{Multi-Head Self-Attention} + \text{MLP}
+\]
+with \textbf{residual connections} and \textbf{layer normalization}.
+
+\end{itemize}
+
+\subsection*{Time Complexity}
+
+\begin{itemize}
+
+\item \textbf{Self-Attention}  
+Let $Q,K,V \in {R}^{n\times d}$ where $n$ is the number of tokens and $d$ the embedding dimension.
+\[
+QK^T:(n\times d)(d\times n)=(n\times n)
+\]
+Each entry is a dot product of length $d$ $\Rightarrow O(d)$ per entry and $n^2$ entries:
+\[
+\boxed{O(n^2 d)}
+\]
+
+\item \textbf{Multi-Head Self-Attention}  
+With $h$ heads and head dimension $d_h=d/h$, one head costs $O(n^2 d_h)$. Summing over $h$ heads:
+\[
+h \cdot O(n^2 d_h)=h\cdot O\!\left(n^2\frac{d}{h}\right)=\boxed{O(n^2 d)}
+\]
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Training Strategy
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Self-supervised learning}
+
+\subsection*{Pretext task-based methods}
+\begin{itemize}
+\item learn feature extractor $f(x)$ from unlabeled images, then fine-tune with labeled data.
+\item \textbf{Relative position:} input two patches $(p_1,p_2)$ from the same image, CNN with shared weights extracts features $(f_1,f_2)$, fuse them (e.g.\ concatenate) and predict one of 8 spatial relations $\Rightarrow$ forces learning of object parts and context.
+\item \textbf{Exemplar / instance discrimination:} treat each image as its own class ($N$ images $\rightarrow N$ classes), create $K$ augmentations per image ($N \times K$ samples) and classify the image identity $\Rightarrow$ learn augmentation-invariant features; drawback: classification layer scales poorly when $N$ is large.
+
+\end{itemize}
+
+\subsection*{Contrastive learning - SimCLR}
+\begin{itemize}
+
+\item For each image $x$, sample two random augmentations $(\tilde{x}_i,\tilde{x}_j)$ forming a \textbf{positive pair}; augmented views of other images in the batch act as \textbf{negative samples}.
+\item An encoder $f(\cdot)$ (e.g.\ ResNet) extracts representation $h$, and a projection head $g(\cdot)$ maps it to embedding $z=g(f(x))$ where the contrastive loss is applied.
+\item \textit{Projection head intuition:} Separation of concern 1: Learning general visual features (encoder) vs. 2: satisfying the contrastive objective (projection head)
+\item With a batch of $N$ images we obtain $2N$ augmented views; for an anchor $i$ there is $1$ positive $j$ and $2N-2$ negatives.
+\item Similarity between embeddings is measured using \textbf{cosine similarity}
+\[
+\mathrm{sim}(u,v)=\frac{u^Tv}{\|u\|\|v\|}
+\]
+\item The NT-Xent (normalized temperature-scaled cross-entropy) loss for a positive pair $(i,j)$ is
+\[
+l_{ij}=-\log
+\frac{\exp(\mathrm{sim}(z_i,z_j)/\tau)}
+{\sum_{k=1}^{2N}\mathbf{1}_{k\neq i}\exp(\mathrm{sim}(z_i,z_k)/\tau)}
+\]
+\item The fraction inside the log is essentially a \textbf{softmax probability}: the model must identify the correct positive $j$ among the $2N-1$ candidates.
+\item The temperature $\tau$ controls the sharpness of the softmax: smaller $\tau$ amplifies similarity differences and strengthens contrast between positives and negatives.
+\item The total loss averages $l_{ij}$ over all positive pairs in the batch.
+\item After pretraining, evaluate the learned encoder $f(\cdot)$ via \textbf{linear probing} (freeze encoder, train linear classifier) or \textbf{fine-tuning}.
+
+\end{itemize}
+
+
+\subsection*{Generative model-based methods (MAE)}
+\begin{itemize}
+\item Inspired by \textbf{masked language modelling} in NLP (e.g.\ BERT): instead of predicting missing words, the model predicts missing \textbf{image patches}.
+
+\item Each image is split into patches (e.g.\ $14\times14=196$ patches). A large fraction (typically $\sim75\%$) of patches is \textbf{randomly masked}.
+
+\item The \textbf{encoder} (often a ViT) receives only the \textbf{visible patches} and encodes them into feature vectors (n patches = $(N/P)^2$.
+
+\item The encoded visible tokens are concatenated with learned \textbf{mask tokens} representing the missing patches.
+
+\item A lightweight \textbf{decoder} reconstructs the full set of image patches, predicting the missing pixels.
+
+\item Training objective: \textbf{reconstruction loss} (typically MSE) computed only on the masked patches (i.e., trainable weights).
+
+\item Intuition: to reconstruct the missing regions, the model must learn \textbf{image structure, objects, and context}, producing useful visual representations.
+
+\item After pretraining the \textbf{decoder is discarded}; the encoder is used for downstream tasks.
+
+\item Representation quality is evaluated using \textbf{linear probing} (freeze encoder + train linear classifier) or \textbf{fine-tuning} (train the whole network).
+    \item Contrastive learning defines an image-level discriminative objective.
+\item Masked auto-encoder defines a patch-level generative objective.
+\end{itemize}
+
+\subsection*{Scaling laws (language models)}
+
+\begin{itemize}
+
+\item Empirically, language model loss $L$ follows a \textbf{power-law scaling} with: model size $N$ (number of parameters), dataset size $D$ (number of tokens), training compute $C$ (amount of training FLOPs). Performance improves smoothly as these quantities increase.
+
+\item When two factors are sufficiently large, the loss scales approximately as a power-law with the third (i.e.\ performance is limited by the \textbf{bottleneck resource}).
+
+\item Therefore, optimal training requires \textbf{scaling model size, data, and compute together}.
+
+\item Scaling laws allow us to \textbf{predict performance before training} and plan how to allocate resources (increase $N$, collect more data $D$, or use more compute $C$).
+
+\item Similar principles may apply to \textbf{self-supervised learning in vision}: larger datasets and improved SSL objectives (e.g.\ SimCLR, MAE) can further improve representation learning.
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Vision and Language
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Vision and Language}
+
+\subsection*{Aligning representations}
+\begin{itemize}
+\item \textbf{CLIP}: Instead of creating two different views for an image, the two views are from an image and text. Now no weight sharing between the two branches as in SimCLR, can be different models: Text Encoder (Transformer), Image Encoder (CNN, ViT). Dimensionality needs to be the same.
+
+\item \textbf{Contrastive Loss}: For a batch of $N$ image-text pairs, CLIP uses two symmetric losses. Paired pairs should have \emph{high} similarity (numerator); unpaired pairs should have \emph{low} similarity (denominator). $\tau$ is a learnable temperature.
+
+\textbf{Image-to-text} (fix image $I_i$, normalise over texts -- along a \emph{row}):
+\[
+l_i^{(I \to T)} = -\log \frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_{k=1}^{N} \exp(\text{sim}(I_i, T_k)/\tau)}
+\]
+
+\textbf{Text-to-image} (fix text $T_i$, normalise over images -- along a \emph{column}):
+\[
+l_i^{(T \to I)} = -\log \frac{\exp(\text{sim}(T_i, I_i)/\tau)}{\sum_{k=1}^{N} \exp(\text{sim}(T_i, I_k)/\tau)}
+\]
+
+The only difference between the two directions is \emph{which axis of the similarity matrix we normalise over} -- rows for $I{\to}T$, columns for $T{\to}I$. Total loss averages both: $L = \sum_{i=1}^{N} (l_i^{(I \to T)} + l_i^{(T \to I)})/2$. In code: \texttt{loss\_i = cross\_entropy(logits, axis=0)}, \texttt{loss\_t = cross\_entropy(logits, axis=1)}.
+
+    \item \textbf{Linear probing}: Freeze the image encoder, attach a linear classification head, train it with supervised learning on the target dataset.
+    \item \textbf{Zero-shot}: No training samples needed, V-L alignment pre-trained. For each class, create a prompt \texttt{"A photo of a \{class\}."}, encode with the text encoder to get $T_1,\dots,T_N$, i.e., every word on Wikipedia. Encode the query image to get $I_1$. Predict the class with maximum similarity $I_1 \cdot T_k$. Enables open-vocabulary classification covering all concepts known to humans.
+
+\end{itemize}
+
+\subsection*{Text-to-image/video generation}
+\begin{itemize}
+\item \textbf{unCLIP} (a.k.a.\ DALL-E 2): Hierarchical text-conditional image generation with CLIP latents. Image features are aligned with text features -- they live in the same space.
+\item \textbf{Pipeline}: 1) Train text and image encoders with the CLIP objective; then freeze both. 2) Given text $y$, generate text feature $z_t$ using the text encoder. 3) Since image and text features are highly similar, predict image feature $z_i$ from $z_t$ using a \textbf{prior model} $P(z_i \mid y)$. This is straightforward as we are sampling from a learned distribution (analogous to sampling from a uniform distribution over the aligned space). 4) Reconstruct image $x$ from $z_i$ using an \textbf{image decoder} $P(x \mid z_i, y)$ -- a generative model, e.g.\ a diffusion model. History of generative models: GAN $\to$ VAE $\to$ Diffusion models. 5) Video can be projected into a latent (feature) space: each frame block is encoded into a feature vector and used as a token. Mathematically the same as images, just higher computational cost. 6) Align the text latent space with the video latent space (similar to CLIP), then develop a video decoder from the video latent to perform text-to-video generation.
+\end{itemize}
+
+\subsection*{Multi-modal LLM}
+\begin{itemize}
+\item Build an LLM using a Transformer, regard words as tokens, and train it to predict the next token.
+\item To train the model, we can use pre-trained modality encoder and LLM which are frozen, only train the connector to map image tokens to the text latent space (all input must be converted into tokens the transformer understands), followed by further fine-tuning.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Motion
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Motion}
+\begin{itemize}
+\item A video is a 2D-$t$ image sequence $I(x,y,t)$, a function of space $(x,y)$ and time $t$.
+\item \textbf{Motion estimation}: determine a \textbf{displacement field} (a.k.a.\ \textbf{optic flow} -- motion/flow of brightness patterns) between two frames. For each pixel $(x,y)$ at time $t$, estimate its position $(x+u,\, y+v)$ at time $t+1$, where $(u,v)$ is the displacement vector.
+\end{itemize}
+
+\subsection*{Lucas-Kanade Method}
+Estimates optic flow from three assumptions, then derives and solves the maths:
+\begin{itemize}
+    \item \textbf{Brightness constancy}: pixel intensity is constant across time $\Rightarrow I(x+u,\,y+v,\,t+1)=I(x,y,t)$
+    \item \textbf{Small motion}: displacement is small (e.g.\ $\leq 1$ pixel) $\Rightarrow$ first-order Taylor expansion is valid: $I(x+u,y+v,t+1)\approx I(x,y,t)+\frac{\partial I}{\partial x}u+\frac{\partial I}{\partial y}v+\frac{\partial I}{\partial t}$
+    \item \textbf{Spatial coherence}: pixels move like their neighbours $\Rightarrow$ flow is constant within a small neighbourhood
+\end{itemize}
+
+Combining brightness constancy and small motion gives the \textbf{optical flow constraint} (using shorthand $I_x,I_y,I_t$ for partial derivatives):
+\[
+I_x u + I_y v + I_t = 0
+\]
+where $I_x, I_y$ are spatial gradients and $I_t$ is the temporal gradient. This is \emph{underdetermined}: one equation, two unknowns $(u,v)$.
+
+\textbf{Spatial coherence} resolves this: assume $(u,v)$ constant over a small $N$-pixel window (e.g.\ $3\times3$), giving an \emph{overdetermined} system $Ax=b$:
+\[
+\begin{bmatrix}I_x(p_1)&I_y(p_1)\\\vdots&\vdots\\I_x(p_N)&I_y(p_N)\end{bmatrix}
+\begin{bmatrix}u\\v\end{bmatrix}
+= -\begin{bmatrix}I_t(p_1)\\\vdots\\I_t(p_N)\end{bmatrix}
+\]
+
+Solved via \textbf{least squares} $x=\operatorname{argmin}_x\|Ax-b\|^2$, with closed-form solution using the Moore-Penrose pseudo-inverse ($A^T A$ not square):
+\[
+x = (A^TA)^{-1}A^Tb, \quad
+x=\begin{bmatrix}u\\v\end{bmatrix},\;
+\]
+\[
+A^TA=\sum_p\begin{bmatrix}I_x^2&I_xI_y\\I_xI_y&I_y^2\end{bmatrix},\;
+A^Tb=-\sum_p\begin{bmatrix}I_xI_t\\I_yI_t\end{bmatrix}
+\]
+
+\subsection*{Connection to Corner Detection}
+\begin{itemize}
+\item The $A^TA$ matrix in Lucas-Kanade is the same as the \textbf{structure tensor} (second-moment matrix) used in Harris corner detection. So how are corners and motion related?
+\item The condition number of $A^TA$ is $\text{cond}(A^TA) = |\lambda_{max}|/|\lambda_{min}|$. For flat regions or edges, $\lambda_{min} \approx 0$, giving a large condition number -- computing $(A^TA)^{-1}$ becomes numerically unstable (even small noise causes wildly different results). At \textbf{corners}, $\lambda_{min}$ is large, so $A^TA$ is \textbf{well-conditioned} and optic flow estimation is robust.
+\item \textbf{Intuition}: observed through a small aperture (window), corner motion is unambiguous and easy to track, while edge or flat-region motion is ambiguous -- only the component perpendicular to the edge can be inferred (\textbf{aperture problem}).
+\item \textbf{Aperture problem}: when looking through a small hole, the motion component \emph{parallel} to a line cannot be determined from visual input alone. Motion of a corner is unambiguous even through an aperture.
+\end{itemize}
+
+\subsection*{Lucas-Kanade: Algorithm Summary}
+For each pixel: compute spatial gradients $I_x, I_y$ (finite difference between neighbouring pixels) and temporal gradient $I_t$ (finite difference between frames). Then:
+\[
+A^TA, A^Tb, 
+\begin{bmatrix}u\\v\end{bmatrix} = (A^TA)^{-1}A^Tb
+\]
+
+\subsection*{Large Motion: Multi-Scale Framework}
+\begin{itemize}
+\item The small motion assumption fails for fast-moving objects. Solution: \textbf{image pyramid} -- a multi-scale representation where large motion at original resolution becomes small motion at a downsampled resolution (e.g.\ 8px at Scale 1 $=$ 1px at Scale 4).
+\item \textbf{Coarse-to-fine}: estimate flow at the coarsest scale, then refine by estimating incremental flow at each finer scale. The final flow is the sum of all incremental flows -- even large overall motion is broken into small motions that are each tractable.
+\item \textbf{Initial guess} at Scale $l$: upsample flow from previous coarser scale, $u^{(l)} = 2u^{(l+1)},\; v^{(l)} = 2v^{(l+1)}$.
+\item \textbf{Warp} image $J$ using current flow estimate: $J^l_{\text{warped}} = J^l(x + u^{(l)},\, y + v^{(l)})$.
+\item \textbf{Compute gradients}: $I_x, I_y$ from $I^l$; temporal gradient $I_t = J^l_{\text{warped}}(x,y) - I^l(x,y)$.
+\item \textbf{Estimate incremental flow}: $[u^\delta, v^\delta]^T = (A^TA)^{-1}A^Tb$.
+\item \textbf{Accumulate flow}: $u^{(l)} = 2u^{(l+1)} + u^\delta,\quad v^{(l)} = 2v^{(l+1)} + v^\delta$.
+\end{itemize}
+
+\subsection*{Lucas-Kanade Tracker}
+\begin{itemize}
+  \item LK is a general framework for both \textbf{optic flow} (per-pixel displacement) and \textbf{object tracking} (one displacement $(u,v)$ for a whole template). Assumptions: brightness constancy, small motion.
+
+  \item \textbf{Tracker formulation}: given template image $I$ and next frame $J$, find $(u,v)$ minimising:
+  \[
+    \min_{u,v} E(u,v) = \sum_x\sum_y [I(x,y) - J(x+u,\,y+v)]^2
+  \]
+  where the sum is over all pixels in the template (vs.\ a small neighbourhood in optic flow).
+
+  \item \textbf{After Taylor expansion} (small motion: expand $J$, approximate $\partial J/\partial x \approx I_x$, $\partial J/\partial y \approx I_y$, $I_t = J(x,y)-I(x,y)$), the objective becomes:
+  \[
+    E(u,v) = \sum_{x,y}(I_x u + I_y v + I_t)^2
+  \]
+
+  \item \textbf{Derivation}: set $\partial E/\partial u = 0$ and $\partial E/\partial v = 0$ (chain rule, then cancel $-2$):
+  \[
+    \sum_{x,y}\left[I_x^2\, u + I_x I_y\, v + I_x I_t\right] = 0
+  \]
+  \[
+    \sum_{x,y}\left[I_x I_y\, u + I_y^2\, v + I_y I_t\right] = 0
+  \]
+
+  \item \textbf{Matrix (normal equation) form:} $\mathbf{H}\begin{bmatrix}u\\v\end{bmatrix} = \mathbf{e}$, where
+  \[
+    \mathbf{H} = \sum_{x,y}\begin{bmatrix}I_x^2 & I_xI_y\\ I_xI_y & I_y^2\end{bmatrix} \quad , \qquad
+    \mathbf{e} = -\sum_{x,y}\begin{bmatrix}I_xI_t\\ I_yI_t\end{bmatrix}
+  \]
+  Solved by:
+  \[
+    \begin{bmatrix}u\\v\end{bmatrix} = \mathbf{H}^{-1}\,\mathbf{e}
+  \]
+
+  \item \textbf{When is $\mathbf{H}$ invertible?} Depends on the eigenvalues $\lambda_1, \lambda_2$ of $\mathbf{H}$:
+  \begin{itemize}
+    \item Flat region: both $\lambda_1, \lambda_2$ small $\Rightarrow$ $\mathbf{H}$ not invertible, no solution.
+    \item Edge: one large, one small $\Rightarrow$ $\mathbf{H}$ not invertible, only one direction constrained.
+    \item Corner: both $\lambda_1, \lambda_2$ large $\Rightarrow$ $\mathbf{H}$ invertible, unique solution.
+  \end{itemize}
+  This is identical to the \textbf{Harris corner detector} condition --- LK works well precisely where Harris finds corners.
+
+  \item \textbf{Only difference from LK optic flow}: the summation is over \emph{all pixels in the template} (tracker) vs.\ a small local neighbourhood (optic flow). The multi-scale framework applies identically.
+\end{itemize}
+
+\subsection*{Object Tracking: Beyond Lucas-Kanade}
+\begin{itemize}
+\item LK is a classical method with limitations: brightness constancy may not hold, and it only uses raw pixel intensities rather than learnt discriminative features.
+\item Modern methods use \textbf{CNN features} instead. The \textbf{correlation filter} method maximises the correlation between template features and search window features:
+\[
+(f \star h)[n] = \sum_{m=-\infty}^{\infty} f[m]\,h[n+m]
+\]
+Correlation is more robust to illumination changes than sum of squared differences.
+\item \textbf{Two-branch network}: template $z$ (127$\times$127$\times$3) and search window $x$ (255$\times$255$\times$3) are each passed through shared CNN layers $\varphi$ to produce feature maps (6$\times$6$\times$128 and 22$\times$22$\times$128 respectively). Their correlation produces a \textbf{score map} (17$\times$17$\times$1) -- the template feature map acts as a filter over the search window features.
+\item Network parameters are trained to predict a ground truth score map. The location of the \textbf{maximum score} gives the object's position $(u, v)$ in the next frame.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%% Camera Model
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\rule{\linewidth}{2pt}
+\section*{Camera Model}
+\begin{itemize}
+  \item The \textbf{camera model} describes the mapping from the 3D world to a 2D image:
+  \[ \mathbf{x} = P\mathbf{X} \]
+  where $\mathbf{x}$ is the 2D coordinate, $P$ is the camera matrix, and $\mathbf{X}$ is the 3D coordinate.
+
+  \item \textbf{Pinhole camera} (similar triangles): a 3D point $(X, Y, Z)$ maps to
+  \[ (X, Y, Z) \rightarrow \left(\frac{fX}{Z},\ \frac{fY}{Z}\right) \]
+
+  \item In \textbf{homogeneous coordinates}: $(X, Y, Z, 1) \rightarrow (fX, fY, Z)$, since scaling by $k$ gives the same point.
+    \item 2D: $(x, y, 1) \equiv (kx, ky, k)$ for any non-zero $k$
+    \item 3D: $(X, Y, Z, 1) \equiv (kX, kY, kZ, k)$
+
+  \item \textbf{Matrix form} (3D camera coords $\rightarrow$ 2D image coords):
+  \[
+    \begin{bmatrix} fX \\ fY \\ Z \end{bmatrix}
+    =
+    \underbrace{\begin{bmatrix} f & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}}_{P}
+    \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}
+  \]
+
+  \item \textbf{Principal point offset}: principal point $p = (p_x, p_y)$ shifts the projection:
+  \[ (X,Y,Z,1) \rightarrow \left(\frac{fX}{Z}+p_x,\ \frac{fY}{Z}+p_y,\ 1\right) \]
+  In matrix form (camera coords $\rightarrow$ image coords):
+  \[
+    \underbrace{\begin{bmatrix} fX + p_xZ \\ fY + p_yZ \\ Z \end{bmatrix}}_{\text{image coord}}
+    =
+    \underbrace{\begin{bmatrix} f & 0 & p_x & 0 \\ 0 & f & p_y & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}}_{[K \mid 0],\ 3\times 4}
+    \underbrace{\begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}}_{\mathbf{X}_{cam}}
+  \]
+  Concisely: $\mathbf{x} = [K \mid 0]\, \mathbf{X}_{cam}$, where
+  $K = \begin{bmatrix} f & 0 & p_x \\ 0 & f & p_y \\ 0 & 0 & 1 \end{bmatrix}$
+
+  \item \textbf{World-to-camera transformation} (extrinsic): for rotation $R$ and camera centre $C$:
+  \[ \mathbf{X}_{cam} = R(\mathbf{X} - C) \quad \text{(inhomogeneous)} \]
+  In homogeneous coords ($\mathbf{X} = [X,Y,Z,1]^T$):
+  \[
+    \mathbf{X}_{cam} =
+    \underbrace{\begin{bmatrix} R & -RC \\ \mathbf{0} & 1 \end{bmatrix}}_{4\times 4} \mathbf{X}
+  \]
+
+  \item \textbf{Full pinhole camera matrix} $P$ (world $\rightarrow$ image), $\mathbf{x} = P\mathbf{X}$:
+  \[
+    P = \underbrace{K}_{3\times 3} \cdot \underbrace{[R \mid -RC]}_{3\times 4}
+  \]
+  \textbf{Degrees of freedom}: 9 total — intrinsics $K$: 3 DoF ($f, p_x, p_y$); extrinsics: 6 DoF (3 rotation, 3 translation $C$).
+
+\item \textbf{Pixel spacing}: sensor converts metric coords to pixels via $k_x, k_y$ (pixels/mm), giving $\alpha_x = k_x f$, $\alpha_y = k_y f$, $x_0 = k_x p_x$, $y_0 = k_y p_y$. Updated $K$:
+  \[
+    K = \begin{bmatrix} \alpha_x & 0 & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
+  \]
+  Pixels may be \textbf{anisotropic} ($\alpha_x \neq \alpha_y$) $\Rightarrow$ 10 DoF total.
+
+  \item \textbf{Skew} $s$: if sensor axes are not orthogonal, add skew to $K$:
+  \[
+    K = \begin{bmatrix} \alpha_x & s & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}
+  \]
+  $s = 0$ for most normal cameras. $\Rightarrow$ 11 DoF total.
+
+  \item \textbf{Full camera matrix} (general form): $P$ is $3\times 4$ with 12 elements, \textbf{11 DoF} (5 intrinsic + 6 extrinsic):
+  \[
+    P =
+    \underbrace{\begin{bmatrix} \alpha_x & s & x_0 \\ 0 & \alpha_y & y_0 \\ 0 & 0 & 1 \end{bmatrix}}_{K,\ 3\times 3}
+    \cdot
+    \underbrace{[\, \underbrace{R}_{3\times 3} \quad \underbrace{-RC}_{3\times 1} \,]}_{\text{extrinsic},\ 3\times 4}
+  \]
+
+  \end{itemize}
+
+  \subsection*{Camera Calibration}
+\begin{itemize}
+  \item \textbf{Goal}: given known 3D structure $\{\mathbf{X}_i, \mathbf{x}_i\}$, estimate $P$ in $\mathbf{x} = P\mathbf{X}$. Two approaches: (1) solve a linear equation system; (2) formulate as optimisation.
+
+  \item \textbf{Reformulate as $A\mathbf{p} = \mathbf{0}$}: write $P$ row-wise as $\mathbf{p}_1^T, \mathbf{p}_2^T, \mathbf{p}_3^T$ (each $4\times1$). Homogeneous image coords: $x = \mathbf{p}_1^T\mathbf{X}/\mathbf{p}_3^T\mathbf{X}$, $y = \mathbf{p}_2^T\mathbf{X}/\mathbf{p}_3^T\mathbf{X}$. Rearranging and transposing to get unknowns as a column vector:
+  \[
+    \underbrace{\begin{bmatrix} \mathbf{X}^T & 0 & -\mathbf{X}^T x \\ 0 & \mathbf{X}^T & -\mathbf{X}^T y \end{bmatrix}}_{2\times12}
+    \underbrace{\begin{bmatrix} \mathbf{p}_1 \\ \mathbf{p}_2 \\ \mathbf{p}_3 \end{bmatrix}}_{12\times1} = \mathbf{0}
+  \]
+
+  \item \textbf{For $n$ point pairs}: stack to form a $2n\times12$ system $A\mathbf{p} = \mathbf{0}$.
+
+  \item \textbf{Solution}: $\mathbf{p}$ is the null space of $A$. To avoid trivial solution $\mathbf{p}=\mathbf{0}$, solve:
+  \[
+    \mathbf{p} = \operatorname*{argmin}_{\mathbf{p}} \|A\mathbf{p}\|^2 \quad \text{s.t.} \quad \|\mathbf{p}\|^2 = 1
+  \]
+  Then reshape solution vector $\mathbf{p}$ back into the $3\times4$ matrix $P$.
+
+  \item \textbf{Reference object}: place a checkerboard in the scene; click corners to get $\mathbf{X}_i$ (3D) and $\mathbf{x}_i$ (2D image). For sufficient $n$, solve for $P$.
+
+\item \textbf{Solution via SVD}: compute $A = U\Sigma V^T$. The solution is the 
+\textbf{last column of $V$} (right singular vector corresponding to the smallest 
+singular value):
+\[
+  \mathbf{p} = V_{:,\text{last}}
+\]
+This minimises $\|A\mathbf{p}\|^2$ subject to $\|\mathbf{p}\|^2 = 1$ because 
+$\|A\mathbf{p}\|^2 = \|U\Sigma V^T\mathbf{p}\|^2 = \|\Sigma V^T\mathbf{p}\|^2$, 
+which is minimised when $V^T\mathbf{p}$ aligns with the smallest singular value.
+Then reshape $\mathbf{p}$ into the $3\times4$ matrix $P$.
+
+\end{itemize}
+
+\end{multicols*}
+\end{document}
